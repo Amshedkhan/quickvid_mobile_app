@@ -1,7 +1,8 @@
 import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/colors';
@@ -29,6 +30,80 @@ const RootStack    = createNativeStackNavigator<RootStackParamList>();
 const HomeStack    = createNativeStackNavigator<HomeStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tab          = createBottomTabNavigator<BottomTabParamList>();
+
+const TAB_CONFIG: Record<string, {
+  label: string;
+  active: keyof typeof Ionicons.glyphMap;
+  inactive: keyof typeof Ionicons.glyphMap;
+}> = {
+  HomeTab:   { label: 'Home',      active: 'home',           inactive: 'home-outline' },
+  Downloads: { label: 'Downloads', active: 'cloud-download', inactive: 'cloud-download-outline' },
+  History:   { label: 'History',   active: 'time',           inactive: 'time-outline' },
+  Settings:  { label: 'Settings',  active: 'settings',       inactive: 'settings-outline' },
+};
+
+function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+  const safeBottom = Math.max(insets.bottom, 8);
+
+  return (
+    <View style={[styles.tabBar, { paddingBottom: safeBottom }]}>
+      {state.routes.map((route: (typeof state.routes)[number], index: number) => {
+        const isFocused = state.index === index;
+        const config = TAB_CONFIG[route.name] ?? {
+          label: route.name,
+          active: 'grid' as keyof typeof Ionicons.glyphMap,
+          inactive: 'grid-outline' as keyof typeof Ionicons.glyphMap,
+        };
+        const { options } = descriptors[route.key];
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({
+            type: 'tabLongPress',
+            target: route.key,
+          });
+        };
+
+        const color = isFocused ? COLORS.primary : '#9CA3AF';
+
+        return (
+          <React.Fragment key={route.key}>
+            {index > 0 && <View style={styles.tabDivider} />}
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={styles.tabItem}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name={isFocused ? config.active : config.inactive}
+                size={24}
+                color={color}
+              />
+              <Text style={[styles.tabLabel, { color }]}>
+                {config.label}
+              </Text>
+            </TouchableOpacity>
+          </React.Fragment>
+        );
+      })}
+    </View>
+  );
+}
 
 function HomeStackNavigator() {
   const { colors } = useTheme();
@@ -101,48 +176,15 @@ function SettingsStackNavigator() {
 }
 
 function BottomTabs() {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-
-  const safeBottom = Math.max(insets.bottom, 4);
-
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
-          const icons: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
-            HomeTab:   { active: 'home',           inactive: 'home-outline' },
-            Downloads: { active: 'cloud-download', inactive: 'cloud-download-outline' },
-            History:   { active: 'time',           inactive: 'time-outline' },
-            Settings:  { active: 'settings',       inactive: 'settings-outline' },
-          };
-          const iconSet = icons[route.name] ?? { active: 'grid', inactive: 'grid-outline' };
-          return <Ionicons name={focused ? iconSet.active : iconSet.inactive} size={22} color={color} />;
-        },
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.tabBar,
-          borderTopColor: colors.tabBarBorder,
-          borderTopWidth: 1,
-          paddingTop: 6,
-          paddingBottom: safeBottom,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-          includeFontPadding: false,
-          lineHeight: 14,
-          marginBottom: 2,
-        },
-        tabBarIconStyle: { marginBottom: 2 },
-        headerShown: false,
-      })}
+      tabBar={(props) => <CustomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
-      <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ tabBarLabel: 'Home' }} />
-      <Tab.Screen name="Downloads" component={DownloadsScreen} options={{ tabBarLabel: 'Downloads' }} />
-      <Tab.Screen name="History" component={HistoryScreen} options={{ tabBarLabel: 'History' }} />
-      <Tab.Screen name="Settings" component={SettingsStackNavigator} options={{ tabBarLabel: 'Settings' }} />
+      <Tab.Screen name="HomeTab" component={HomeStackNavigator} />
+      <Tab.Screen name="Downloads" component={DownloadsScreen} />
+      <Tab.Screen name="History" component={HistoryScreen} />
+      <Tab.Screen name="Settings" component={SettingsStackNavigator} />
     </Tab.Navigator>
   );
 }
@@ -177,3 +219,37 @@ export function AppNavigation() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 20,
+    paddingTop: 10,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    gap: 3,
+  },
+  tabLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    includeFontPadding: false,
+    lineHeight: 14,
+  },
+  tabDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: '#E5E7EB',
+    alignSelf: 'center',
+  },
+});

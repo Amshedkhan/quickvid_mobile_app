@@ -26,15 +26,14 @@ type SortOrder = 'newest' | 'oldest';
 interface FilterChip {
   id: StatusFilter;
   label: string;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
 }
 
 const FILTERS: FilterChip[] = [
-  { id: 'all',         label: 'All',         icon: 'layers-outline' },
-  { id: 'completed',   label: 'Completed',   icon: 'checkmark-circle-outline' },
-  { id: 'downloading', label: 'In Progress', icon: 'cloud-download-outline' },
-  { id: 'failed',      label: 'Failed',      icon: 'close-circle-outline' },
-  { id: 'cancelled',   label: 'Cancelled',   icon: 'ban-outline' },
+  { id: 'all',         label: 'All' },
+  { id: 'completed',   label: 'Completed' },
+  { id: 'downloading', label: 'In Progress' },
+  { id: 'failed',      label: 'Failed' },
+  { id: 'cancelled',   label: 'Cancelled' },
 ];
 
 export function HistoryScreen() {
@@ -188,29 +187,15 @@ export function HistoryScreen() {
               onPress={() => startTransition(() => setActiveFilter(f.id))}
               style={[
                 styles.chip,
-                {
-                  backgroundColor: isActive ? COLORS.primary : colors.card,
-                  borderColor: isActive ? COLORS.primary : colors.border,
-                },
+                isActive
+                  ? styles.chipActive
+                  : [styles.chipInactive, { backgroundColor: colors.card, borderColor: colors.border }],
               ]}
               activeOpacity={0.75}
             >
-              <Ionicons
-                name={f.icon}
-                size={13}
-                color={isActive ? '#fff' : colors.textSecondary}
-              />
-              <Text style={[styles.chipLabel, { color: isActive ? '#fff' : colors.text }]}>
-                {f.label}
+              <Text style={[styles.chipLabel, { color: isActive ? '#fff' : colors.textSecondary }]}>
+                {f.label} ({count})
               </Text>
-              <View style={[
-                styles.chipCount,
-                { backgroundColor: isActive ? 'rgba(255,255,255,0.3)' : colors.inputBackground },
-              ]}>
-                <Text style={[styles.chipCountText, { color: isActive ? '#fff' : colors.textMuted }]}>
-                  {count}
-                </Text>
-              </View>
             </TouchableOpacity>
           );
         })}
@@ -283,15 +268,18 @@ const styles = StyleSheet.create({
   filterScroll: { flexGrow: 0 },
   filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 12, paddingVertical: 7,
-    borderRadius: 20, borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1.5,
   },
-  chipLabel: { fontSize: 12, fontWeight: '700' },
-  chipCount: {
-    minWidth: 18, paddingHorizontal: 4, height: 16,
-    borderRadius: 8, alignItems: 'center', justifyContent: 'center',
+  chipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
-  chipCountText: { fontSize: 10, fontWeight: '700' },
+  chipInactive: {
+    borderWidth: 1.5,
+  },
+  chipLabel: { fontSize: 13, fontWeight: '700' },
   list: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
 });

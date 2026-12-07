@@ -120,7 +120,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   const dateStr = formatDate(item.downloadedAt);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, shadowColor: isDark ? 'transparent' : '#00000014' }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, shadowColor: isDark ? 'transparent' : '#00000018' }]}>
       <View style={styles.row}>
         {/* Thumbnail */}
         <View style={styles.thumbWrap}>
@@ -131,6 +131,12 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
               <Ionicons name="videocam-outline" size={22} color={colors.textMuted} />
             </View>
           )}
+          {/* Play overlay */}
+          <View style={styles.playOverlay}>
+            <View style={styles.playOverlayCircle}>
+              <Ionicons name="play" size={10} color="#fff" style={{ marginLeft: 1 }} />
+            </View>
+          </View>
         </View>
 
         {/* Info */}
@@ -185,32 +191,51 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 1,
-    shadowRadius: 8,
+    shadowRadius: 10,
     elevation: 3,
   },
   row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
 
-  thumbWrap: { flexShrink: 0 },
-  thumb: { width: 68, height: 52, borderRadius: 10 },
+  thumbWrap: { flexShrink: 0, position: 'relative' },
+  thumb: { width: 80, height: 60, borderRadius: 10 },
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  playOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: 'rgba(0,0,0,0.18)',
+  },
+  playOverlayCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   info: { flex: 1, gap: 3 },
-  title: { fontSize: 14, fontWeight: '700', lineHeight: 19 },
-  meta: { fontSize: 12, lineHeight: 16 },
+  title: { fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  meta: { fontSize: 13, lineHeight: 17 },
 
   progressTrack: { height: 3, borderRadius: 2, overflow: 'hidden', marginVertical: 2 },
   progressFill: { height: '100%', borderRadius: 2 },
 
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  statusText: { fontSize: 12, fontWeight: '600' },
-  dot: { fontSize: 12 },
-  dateText: { fontSize: 12 },
+  statusText: { fontSize: 13, fontWeight: '600' },
+  dot: { fontSize: 13 },
+  dateText: { fontSize: 12, textDecorationLine: 'underline' },
 
   menuBtn: { padding: 4 },
 });

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -11,11 +11,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../hooks/useTheme';
-import { useAppVersion, useAppHealth } from '../hooks/useAppConfig';
+import { useAppVersion } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
-import { Card } from '../components/common/Card';
 import { QuickVidLogo } from '../components/common/QuickVidLogo';
-import { ThemeMode } from '../context/ThemeContext';
 import { SettingsStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsMain'>;
@@ -23,206 +21,125 @@ type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsMain'>;
 export function SettingsScreen({ navigation }: Props) {
   const { colors, themeMode, setThemeMode } = useTheme();
   const { version, loading: versionLoading } = useAppVersion();
-  const { health, loading: healthLoading, check: checkHealth } = useAppHealth();
-
-  useEffect(() => { checkHealth(); }, [checkHealth]);
 
   const openUrl = (url: string) => Linking.openURL(url).catch(() => {});
 
-  const healthColor =
-    health?.status === 'ok' || health?.status === 'healthy'
-      ? COLORS.success
-      : COLORS.error;
+  const appVersion = versionLoading ? '1.0.0' : (version?.app ?? '1.0.0');
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={[styles.pageTitle, { color: colors.text }]}>Settings</Text>
 
-        {/* ── Appearance ───────────────────────────────────────────── */}
-        <SectionHeader title="Appearance" colors={colors} />
-        <Card style={styles.card}>
-          <Text style={[styles.settingLabel, { color: colors.text }]}>Theme</Text>
-          <View style={styles.themeRow}>
-            {(['light', 'dark', 'system'] as ThemeMode[]).map((mode) => (
-              <TouchableOpacity
-                key={mode}
-                style={[
-                  styles.themeOption,
-                  {
-                    backgroundColor: themeMode === mode ? COLORS.primary : colors.inputBackground,
-                    borderColor: themeMode === mode ? COLORS.primary : colors.border,
-                  },
-                ]}
-                onPress={() => setThemeMode(mode)}
-              >
-                <Ionicons
-                  name={mode === 'light' ? 'sunny-outline' : mode === 'dark' ? 'moon-outline' : 'phone-portrait-outline'}
-                  size={14}
-                  color={themeMode === mode ? '#fff' : colors.textSecondary}
-                />
-                <Text style={[styles.themeOptionText, { color: themeMode === mode ? '#fff' : colors.textSecondary }]}>
-                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </Card>
+        {/* ── Top branding card ─────────────────────────────────── */}
+        <View style={[styles.brandCard, { backgroundColor: colors.card }]}>
+          <QuickVidLogo size={56} />
+          <Text style={[styles.brandName, { color: colors.text }]}>QuickVid</Text>
+          <Text style={[styles.brandVersion, { color: colors.textMuted }]}>Version {appVersion}</Text>
+        </View>
 
-        {/* ── General ──────────────────────────────────────────────── */}
-        <SectionHeader title="General" colors={colors} />
-        <Card style={styles.card}>
+        {/* ── Settings rows ─────────────────────────────────────── */}
+        <View style={[styles.rowsCard, { backgroundColor: colors.card }]}>
           <SettingRow
-            icon="server-outline"
-            label="Server Status"
-            value={healthLoading ? 'Checking…' : health ? health.status : 'Unknown'}
-            valueColor={healthLoading ? colors.textMuted : healthColor}
+            icon="settings-outline"
+            label="General Settings"
+            subtitle="App preferences & downloads"
             colors={colors}
-            onPress={checkHealth}
+            onPress={() => {}}
           />
           <Divider colors={colors} />
           <SettingRow
-            icon="git-branch-outline"
-            label="API Version"
-            value={versionLoading ? '…' : version?.api ?? 'Unknown'}
+            icon="sunny-outline"
+            label="Appearance"
+            subtitle={`Theme: ${themeMode.charAt(0).toUpperCase() + themeMode.slice(1)}`}
             colors={colors}
-          />
-          <Divider colors={colors} />
-          <SettingRow
-            icon="phone-portrait-outline"
-            label="App Version"
-            value={versionLoading ? '…' : version?.app ?? '1.0.0'}
-            colors={colors}
-          />
-        </Card>
-
-        {/* ── Download Preferences ─────────────────────────────────── */}
-        <SectionHeader title="Download Preferences" colors={colors} />
-        <Card style={[styles.card, styles.infoCard]} padding={14}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} style={{ marginTop: 1 }} />
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            Format and quality are selected per download. QuickVid automatically picks the best
-            available quality unless you choose a specific format on the preview screen.
-          </Text>
-        </Card>
-
-        {/* ── Privacy & Legal ──────────────────────────────────────── */}
-        <SectionHeader title="Privacy & Legal" colors={colors} />
-        <Card style={styles.card}>
-          <SettingRow
-            icon="document-text-outline"
-            label="Privacy Policy"
-            colors={colors}
-            onPress={() => navigation.navigate('PrivacyPolicy')}
-            showChevron
+            onPress={() => {
+              // Cycle through themes inline
+              const next = themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'system' : 'light';
+              setThemeMode(next);
+            }}
           />
           <Divider colors={colors} />
           <SettingRow
             icon="shield-checkmark-outline"
-            label="Terms of Service"
+            label="Privacy Policy"
+            subtitle="Your data is safe with us"
             colors={colors}
-            onPress={() => navigation.navigate('TermsOfService')}
-            showChevron
+            onPress={() => navigation.navigate('PrivacyPolicy')}
           />
           <Divider colors={colors} />
           <SettingRow
-            icon="scale-outline"
-            label="Copyright Information"
+            icon="document-text-outline"
+            label="Terms of Service"
+            subtitle="Read our terms and conditions"
             colors={colors}
-            onPress={() => navigation.navigate('CopyrightInfo')}
-            showChevron
+            onPress={() => navigation.navigate('TermsOfService')}
           />
-        </Card>
-
-        {/* ── About ────────────────────────────────────────────────── */}
-        <SectionHeader title="About" colors={colors} />
-        <Card style={styles.card}>
+          <Divider colors={colors} />
           <SettingRow
             icon="information-circle-outline"
             label="About QuickVid"
+            subtitle="App information"
             colors={colors}
             onPress={() => navigation.navigate('About')}
-            showChevron
           />
-          <Divider colors={colors} />
-          <SettingRow
-            icon="globe-outline"
-            label="Website"
-            colors={colors}
-            onPress={() => openUrl('https://quickvid.info')}
-            showChevron
-          />
-        </Card>
+        </View>
 
-        {/* ── Content usage notice ─────────────────────────────────── */}
-        <SectionHeader title="Content Usage" colors={colors} />
-        <Card style={styles.card} padding={14}>
-          <Text style={[styles.disclaimerText, { color: colors.textSecondary }]}>
-            QuickVid is an independent app. It is not affiliated with YouTube, Instagram, TikTok,
-            or Facebook.{'\n\n'}
-            Only download videos you own or have explicit permission to save. Downloading
-            copyrighted content without authorisation may violate applicable laws and platform
-            terms of service.
-          </Text>
-        </Card>
+        {/* ── Rating card ───────────────────────────────────────── */}
+        <TouchableOpacity
+          style={[styles.ratingCard, { backgroundColor: colors.card }]}
+          activeOpacity={0.8}
+          onPress={() => openUrl('https://quickvid.info')}
+        >
+          <Ionicons name="star" size={32} color="#FBBF24" />
+          <View style={styles.ratingText}>
+            <Text style={[styles.ratingTitle, { color: colors.text }]}>Enjoying QuickVid?</Text>
+            <Text style={[styles.ratingSubtitle, { color: colors.textSecondary }]}>Rate us on the store</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </TouchableOpacity>
 
-        {/* ── App identity card ────────────────────────────────────── */}
-        <Card style={[styles.card, styles.aboutCard]}>
-          <QuickVidLogo size={56} />
-          <Text style={[styles.appName, { color: colors.text }]}>QuickVid</Text>
-          <Text style={[styles.appTagline, { color: colors.textSecondary }]}>All-in-One Downloader</Text>
-          <Text style={[styles.appVersion, { color: colors.textMuted }]}>
-            v{version?.app ?? '1.0.0'}
+        {/* ── Legal notice ──────────────────────────────────────── */}
+        <View style={[styles.noticeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
+            QuickVid is an independent app. Not affiliated with YouTube, Instagram, TikTok, or Facebook.
+            Only download videos you own or have permission to save.
           </Text>
-        </Card>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function SectionHeader({ title, colors }: { title: string; colors: ReturnType<typeof useTheme>['colors'] }) {
-  return (
-    <Text style={[sectionStyles.header, { color: colors.textSecondary }]}>{title}</Text>
-  );
-}
-
 function Divider({ colors }: { colors: ReturnType<typeof useTheme>['colors'] }) {
-  return <View style={[sectionStyles.divider, { backgroundColor: colors.divider }]} />;
+  return <View style={[dividerStyle.line, { backgroundColor: colors.border }]} />;
 }
 
 function SettingRow({
   icon,
   label,
-  value,
-  valueColor,
+  subtitle,
   colors,
   onPress,
-  showChevron = false,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  value?: string;
-  valueColor?: string;
+  subtitle?: string;
   colors: ReturnType<typeof useTheme>['colors'];
   onPress?: () => void;
-  showChevron?: boolean;
 }) {
   const content = (
     <View style={rowStyles.row}>
-      <View style={[rowStyles.iconBox, { backgroundColor: `${COLORS.primary}15` }]}>
-        <Ionicons name={icon} size={18} color={COLORS.primary} />
+      <View style={rowStyles.iconCircle}>
+        <Ionicons name={icon} size={18} color="#fff" />
       </View>
-      <Text style={[rowStyles.label, { color: colors.text }]}>{label}</Text>
-      <View style={rowStyles.right}>
-        {value ? (
-          <Text style={[rowStyles.value, { color: valueColor ?? colors.textSecondary }]}>
-            {value}
-          </Text>
-        ) : null}
-        {showChevron ? (
-          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+      <View style={rowStyles.textWrap}>
+        <Text style={[rowStyles.label, { color: colors.text }]}>{label}</Text>
+        {subtitle ? (
+          <Text style={[rowStyles.subtitle, { color: colors.textMuted }]}>{subtitle}</Text>
         ) : null}
       </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </View>
   );
 
@@ -238,58 +155,81 @@ function SettingRow({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: 16, gap: 8, paddingBottom: 40 },
-  pageTitle: { fontSize: 24, fontWeight: '800', marginBottom: 8 },
-  card: { gap: 0 },
-  infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  infoText: { flex: 1, fontSize: 13, lineHeight: 20 },
-  themeRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  themeOption: {
-    flex: 1,
+  content: { padding: 16, gap: 12, paddingBottom: 40 },
+  pageTitle: { fontSize: 24, fontWeight: '800', marginBottom: 4 },
+
+  brandCard: {
+    borderRadius: 20,
+    alignItems: 'center',
+    paddingVertical: 28,
+    paddingHorizontal: 24,
+    gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  brandName: { fontSize: 20, fontWeight: '800' },
+  brandVersion: { fontSize: 13 },
+
+  rowsCard: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+
+  ratingCard: {
+    borderRadius: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1.5,
+    paddingVertical: 18,
+    paddingHorizontal: 20,
+    gap: 14,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  themeOptionText: { fontSize: 12, fontWeight: '600' },
-  settingLabel: { fontSize: 15, fontWeight: '600' },
-  disclaimerText: { fontSize: 13, lineHeight: 20 },
-  aboutCard: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    gap: 6,
-    marginTop: 8,
+  ratingText: { flex: 1 },
+  ratingTitle: { fontSize: 15, fontWeight: '700' },
+  ratingSubtitle: { fontSize: 13, marginTop: 2 },
+
+  noticeCard: {
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
   },
-  appName: { fontSize: 20, fontWeight: '800' },
-  appTagline: { fontSize: 13 },
-  appVersion: { fontSize: 12 },
+  noticeText: { fontSize: 12, lineHeight: 18 },
 });
 
-const sectionStyles = StyleSheet.create({
-  header: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    paddingHorizontal: 4,
-    marginTop: 8,
-  },
-  divider: { height: 1, marginHorizontal: 16 },
+const dividerStyle = StyleSheet.create({
+  line: { height: 1, marginHorizontal: 16 },
 });
 
 const rowStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
+    paddingVertical: 14,
     paddingHorizontal: 16,
-    gap: 12,
+    gap: 14,
   },
-  iconBox: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  label: { flex: 1, fontSize: 15 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  value: { fontSize: 13 },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  textWrap: { flex: 1 },
+  label: { fontSize: 15, fontWeight: '600' },
+  subtitle: { fontSize: 12, marginTop: 1 },
 });

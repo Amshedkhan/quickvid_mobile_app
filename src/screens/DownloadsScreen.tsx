@@ -87,8 +87,8 @@ export function DownloadsScreen() {
 
       {filtered.length === 0 && !loading ? (
         <EmptyState
-          icon={search ? 'search-outline' : 'cloud-download-outline'}
-          title={search ? 'No results found' : 'No completed downloads'}
+          icon={search ? 'search-outline' : 'archive-outline'}
+          title={search ? 'No results found' : 'No more downloads'}
           description={
             search
               ? `No downloads match "${search}"`
