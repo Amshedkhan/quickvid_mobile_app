@@ -2,7 +2,6 @@ import { VideoInfo } from '../services/videoService';
 
 export type HomeStackParamList = {
   Home: undefined;
-  PlatformDownload: { platformId: 'instagram' | 'tiktok' | 'facebook' };
   VideoPreview: { videoInfo: VideoInfo; url: string; platform?: string };
   DownloadProgress: {
     jobId?: string;
@@ -30,7 +29,7 @@ export type RootStackParamList = {
 
 export type BottomTabParamList = {
   HomeTab: undefined;
-  Downloads: { filterPlatform?: string } | undefined;
-  History: { filterPlatform?: string } | undefined;
+  Downloads: undefined;
+  History: undefined;
   Settings: undefined;
 };

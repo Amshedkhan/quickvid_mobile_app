@@ -14,29 +14,12 @@ import { useTheme } from '../../hooks/useTheme';
 import { COLORS } from '../../constants/colors';
 import { formatRelativeDate, formatFileSize, formatDuration, truncate } from '../../utils/formatters';
 import { Card } from '../common/Card';
-import { PlatformIcon } from '../common/PlatformIcon';
 import { useActiveDownload } from '../../context/ActiveDownloadContext';
 
 interface DownloadCardProps {
   item: HistoryItem;
   onRemove?: (id: string) => void;
 }
-
-const PLATFORM_COLORS: Record<string, string> = {
-  youtube:   '#FF0000',
-  instagram: '#E1306C',
-  tiktok:    '#010101',
-  facebook:  '#1877F2',
-  unknown:   '#6B7280',
-};
-
-const PLATFORM_NAMES: Record<string, string> = {
-  youtube:   'YouTube',
-  instagram: 'Instagram',
-  tiktok:    'TikTok',
-  facebook:  'Facebook',
-  unknown:   'Unknown',
-};
 
 function formatSpeed(bps: number): string {
   if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
@@ -48,16 +31,10 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   const { colors } = useTheme();
   const { active } = useActiveDownload();
 
-  const platform = item.platform ?? 'unknown';
-  const platformColor = PLATFORM_COLORS[platform] ?? COLORS.info;
-  const platformName = PLATFORM_NAMES[platform] ?? platform;
-
-  // If this card's item is currently active in context, use live data
   const liveMatch = active?.jobId === item.jobId ? active : null;
   const livePhase = liveMatch?.phase;
   const liveProgress = liveMatch?.progress;
 
-  // Effective status: prefer live phase for downloading/paused items
   const effectiveStatus = livePhase ?? item.status;
   const isDownloading = effectiveStatus === 'downloading';
   const isPaused = effectiveStatus === 'paused';
@@ -66,7 +43,6 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   const isCancelled = effectiveStatus === 'cancelled';
   const isActive = isDownloading || isPaused;
 
-  // Progress values — prefer live, fall back to persisted
   const bytesWritten = liveProgress?.bytesWritten ?? item.downloadedBytes ?? 0;
   const totalBytes = liveProgress?.totalBytes ?? item.totalBytes ?? 0;
   const pct = totalBytes > 0 ? Math.round((bytesWritten / totalBytes) * 100) : 0;
@@ -102,24 +78,18 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
     : 'Downloading';
 
   const handleDelete = () => {
-    const hasAsset = !!item.assetId;
-    if (hasAsset) {
+    if (item.assetId) {
       Alert.alert(
         'Remove Download',
         'Remove from history only, or also delete the file from your device?',
         [
           { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'History only',
-            onPress: () => onRemove?.(item.id),
-          },
+          { text: 'History only', onPress: () => onRemove?.(item.id) },
           {
             text: 'History + Device',
             style: 'destructive',
             onPress: async () => {
-              try {
-                await MediaLibrary.deleteAssetsAsync([item.assetId!]);
-              } catch {}
+              try { await MediaLibrary.deleteAssetsAsync([item.assetId!]); } catch {}
               onRemove?.(item.id);
             },
           },
@@ -146,12 +116,11 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
             <Image source={{ uri: item.thumbnail }} style={styles.thumb} resizeMode="cover" />
           ) : (
             <View style={[styles.thumb, styles.thumbPlaceholder, { backgroundColor: colors.inputBackground }]}>
-              <Ionicons name="videocam-outline" size={20} color={colors.textMuted} />
+              <Ionicons name="videocam-outline" size={22} color={colors.textMuted} />
             </View>
           )}
-          <View style={[styles.platformBadge, { backgroundColor: platformColor }]}>
-            <PlatformIcon platform={platform} size={9} color="#fff" />
-          </View>
+          {/* Generic status dot */}
+          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
         </View>
 
         {/* Info */}
@@ -160,19 +129,18 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
             {truncate(item.videoTitle, 80)}
           </Text>
 
+          {/* Meta: format · duration · size */}
           <View style={styles.metaRow}>
-            <View style={[styles.platformChip, { backgroundColor: `${platformColor}18` }]}>
-              <PlatformIcon platform={platform} size={10} color={platformColor} />
-              <Text style={[styles.platformChipText, { color: platformColor }]}>{platformName}</Text>
-            </View>
             {item.format ? (
-              <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                {item.format.toUpperCase()}
-              </Text>
+              <View style={[styles.formatChip, { backgroundColor: `${COLORS.primary}12` }]}>
+                <Text style={[styles.formatChipText, { color: COLORS.primary }]}>
+                  {item.format.toUpperCase()}
+                </Text>
+              </View>
             ) : null}
             {item.duration ? (
               <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                · {formatDuration(item.duration)}
+                {formatDuration(item.duration)}
               </Text>
             ) : null}
             {item.fileSize && isCompleted ? (
@@ -182,16 +150,13 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
             ) : null}
           </View>
 
-          {/* Progress bar for active/paused */}
+          {/* Progress bar for active / paused */}
           {isActive && totalBytes > 0 ? (
             <View style={[styles.progressTrack, { backgroundColor: colors.inputBackground }]}>
               <View
                 style={[
                   styles.progressFill,
-                  {
-                    backgroundColor: isPaused ? COLORS.warning : COLORS.secondary,
-                    width: `${pct}%`,
-                  },
+                  { backgroundColor: isPaused ? COLORS.warning : COLORS.secondary, width: `${pct}%` },
                 ]}
               />
             </View>
@@ -215,7 +180,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
             </View>
           ) : null}
 
-          {/* Status + date footer */}
+          {/* Status + date */}
           <View style={styles.footer}>
             <Ionicons name={statusIcon} size={12} color={statusColor} />
             <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
@@ -225,7 +190,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
             </Text>
           </View>
 
-          {/* Pause / Resume buttons for active items */}
+          {/* Pause / Resume / Cancel for active items */}
           {isActive && liveMatch ? (
             <View style={styles.controlRow}>
               {isDownloading ? (
@@ -261,11 +226,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
 
         {/* Remove button */}
         {onRemove ? (
-          <TouchableOpacity
-            onPress={handleDelete}
-            style={styles.removeBtn}
-            hitSlop={8}
-          >
+          <TouchableOpacity onPress={handleDelete} style={styles.removeBtn} hitSlop={8}>
             <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
@@ -277,52 +238,44 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
 const styles = StyleSheet.create({
   card: { marginBottom: 8 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+
   thumbWrap: { position: 'relative', flexShrink: 0 },
   thumb: { width: 80, height: 56, borderRadius: 10 },
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  platformBadge: {
+  statusDot: {
     position: 'absolute',
-    bottom: 4,
-    right: 4,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
+    bottom: 5,
+    right: 5,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
     borderWidth: 1.5,
     borderColor: '#fff',
   },
+
   info: { flex: 1, gap: 5 },
   title: { fontSize: 13, fontWeight: '600', lineHeight: 18 },
+
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  platformChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  platformChipText: { fontSize: 10, fontWeight: '700' },
+  formatChip: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
+  formatChipText: { fontSize: 10, fontWeight: '700' },
   metaText: { fontSize: 11 },
+
   progressTrack: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 2 },
   progressFill: { height: '100%', borderRadius: 2 },
   progressInfo: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   progressText: { fontSize: 10 },
   progressPct: { fontSize: 10, fontWeight: '700' },
+
   footer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   statusText: { fontSize: 11, fontWeight: '600' },
   dot: { fontSize: 11 },
   dateText: { fontSize: 11 },
+
   controlRow: { flexDirection: 'row', gap: 6, marginTop: 2 },
   ctrlBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    borderWidth: 1,
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, borderWidth: 1,
   },
   ctrlText: { fontSize: 11, fontWeight: '600' },
   removeBtn: { padding: 4, alignSelf: 'flex-start', marginTop: 2 },

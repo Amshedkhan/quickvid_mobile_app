@@ -1,4 +1,4 @@
-import React, { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { startTransition, useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -12,81 +12,67 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRoute, RouteProp } from '@react-navigation/native';
-import { PlatformIcon } from '../components/common/PlatformIcon';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../hooks/useTheme';
 import { useHistory } from '../hooks/useHistory';
 import { COLORS } from '../constants/colors';
 import { DownloadCard } from '../components/download/DownloadCard';
 import { EmptyState } from '../components/common/EmptyState';
 import { Toast } from '../components/common/Toast';
-import { HistoryPlatform } from '../services/historyService';
-import { BottomTabParamList } from '../navigation/types';
 
-type FilterId = 'all' | HistoryPlatform;
+type StatusFilter = 'all' | 'completed' | 'failed' | 'cancelled' | 'downloading';
 type SortOrder = 'newest' | 'oldest';
 
 interface FilterChip {
-  id: FilterId;
+  id: StatusFilter;
   label: string;
-  color: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
 }
 
 const FILTERS: FilterChip[] = [
-  { id: 'all',       label: 'All',       color: COLORS.primary },
-  { id: 'youtube',   label: 'YouTube',   color: '#FF0000' },
-  { id: 'instagram', label: 'Instagram', color: '#E1306C' },
-  { id: 'tiktok',    label: 'TikTok',    color: '#010101' },
-  { id: 'facebook',  label: 'Facebook',  color: '#1877F2' },
+  { id: 'all',         label: 'All',         icon: 'layers-outline' },
+  { id: 'completed',   label: 'Completed',   icon: 'checkmark-circle-outline' },
+  { id: 'downloading', label: 'In Progress', icon: 'cloud-download-outline' },
+  { id: 'failed',      label: 'Failed',      icon: 'close-circle-outline' },
+  { id: 'cancelled',   label: 'Cancelled',   icon: 'ban-outline' },
 ];
 
 export function HistoryScreen() {
-  const route = useRoute<RouteProp<BottomTabParamList, 'History'>>();
   const { colors } = useTheme();
   const { items, loading, load, remove, clear } = useHistory();
 
-  const [activeFilter, setActiveFilter] = useState<FilterId>('all');
+  const [activeFilter, setActiveFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
-
-  // Apply pre-selected filter from navigation params
-  useEffect(() => {
-    const fp = route.params?.filterPlatform;
-    if (fp && FILTERS.some((f) => f.id === fp)) {
-      startTransition(() => setActiveFilter(fp as FilterId));
-    }
-  }, [route.params?.filterPlatform]);
   const [toast, setToast] = useState<{
-    visible: boolean; message: string; type: 'success' | 'info' | 'error' | 'warning';
+    visible: boolean;
+    message: string;
+    type: 'success' | 'info' | 'error' | 'warning';
   }>({ visible: false, message: '', type: 'info' });
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load])
-  );
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  const showToast = (message: string, type: typeof toast.type = 'info') => {
+  const showToast = (message: string, type: typeof toast.type = 'info') =>
     setToast({ visible: true, message, type });
-  };
 
   const filteredItems = useMemo(() => {
     let result = [...items];
 
     if (activeFilter !== 'all') {
-      result = result.filter((item) => item.platform === activeFilter);
+      result = result.filter((item) => {
+        if (activeFilter === 'downloading') {
+          return item.status === 'downloading' || item.status === 'paused';
+        }
+        return item.status === activeFilter;
+      });
     }
 
     if (search.trim()) {
       const q = search.toLowerCase();
-      result = result.filter((item) =>
-        item.videoTitle.toLowerCase().includes(q)
-      );
+      result = result.filter((item) => item.videoTitle.toLowerCase().includes(q));
     }
 
-    if (sortOrder === 'oldest') {
-      result.reverse();
-    }
+    if (sortOrder === 'oldest') result.reverse();
 
     return result;
   }, [items, activeFilter, search, sortOrder]);
@@ -96,7 +82,7 @@ export function HistoryScreen() {
       'Clear History',
       activeFilter === 'all'
         ? 'Delete all download history?'
-        : `Delete all ${FILTERS.find((f) => f.id === activeFilter)?.label} history?`,
+        : `Delete all "${FILTERS.find((f) => f.id === activeFilter)?.label}" entries?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -116,8 +102,15 @@ export function HistoryScreen() {
     showToast('Removed from history', 'info');
   };
 
-  const toggleSort = () => {
+  const toggleSort = () =>
     setSortOrder((s) => (s === 'newest' ? 'oldest' : 'newest'));
+
+  const countFor = (filter: StatusFilter) => {
+    if (filter === 'all') return items.length;
+    if (filter === 'downloading') {
+      return items.filter((i) => i.status === 'downloading' || i.status === 'paused').length;
+    }
+    return items.filter((i) => i.status === filter).length;
   };
 
   const activeChip = FILTERS.find((f) => f.id === activeFilter)!;
@@ -157,7 +150,7 @@ export function HistoryScreen() {
         </View>
       </View>
 
-      {/* Search bar */}
+      {/* Search */}
       <View style={[styles.searchWrap, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
         <Ionicons name="search-outline" size={18} color={colors.textMuted} />
         <TextInput
@@ -177,7 +170,7 @@ export function HistoryScreen() {
         ) : null}
       </View>
 
-      {/* Platform filter chips */}
+      {/* Status filter chips */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -186,46 +179,38 @@ export function HistoryScreen() {
       >
         {FILTERS.map((f) => {
           const isActive = activeFilter === f.id;
-          const count = f.id === 'all'
-            ? items.length
-            : items.filter((i) => i.platform === f.id).length;
+          const count = countFor(f.id);
+          if (count === 0 && f.id !== 'all') return null;
 
           return (
             <TouchableOpacity
               key={f.id}
-              onPress={() => setActiveFilter(f.id)}
+              onPress={() => startTransition(() => setActiveFilter(f.id))}
               style={[
                 styles.chip,
                 {
-                  backgroundColor: isActive ? f.color : colors.card,
-                  borderColor: isActive ? f.color : colors.border,
+                  backgroundColor: isActive ? COLORS.primary : colors.card,
+                  borderColor: isActive ? COLORS.primary : colors.border,
                 },
               ]}
               activeOpacity={0.75}
             >
-              {f.id === 'all' ? (
-                <Ionicons
-                  name="layers-outline"
-                  size={13}
-                  color={isActive ? '#fff' : colors.textSecondary}
-                />
-              ) : (
-                <PlatformIcon
-                  platform={f.id}
-                  size={13}
-                  color={isActive ? '#fff' : f.color}
-                />
-              )}
+              <Ionicons
+                name={f.icon}
+                size={13}
+                color={isActive ? '#fff' : colors.textSecondary}
+              />
               <Text style={[styles.chipLabel, { color: isActive ? '#fff' : colors.text }]}>
                 {f.label}
               </Text>
-              {count > 0 ? (
-                <View style={[styles.chipCount, { backgroundColor: isActive ? 'rgba(255,255,255,0.3)' : colors.inputBackground }]}>
-                  <Text style={[styles.chipCountText, { color: isActive ? '#fff' : colors.textMuted }]}>
-                    {count}
-                  </Text>
-                </View>
-              ) : null}
+              <View style={[
+                styles.chipCount,
+                { backgroundColor: isActive ? 'rgba(255,255,255,0.3)' : colors.inputBackground },
+              ]}>
+                <Text style={[styles.chipCountText, { color: isActive ? '#fff' : colors.textMuted }]}>
+                  {count}
+                </Text>
+              </View>
             </TouchableOpacity>
           );
         })}
@@ -235,7 +220,13 @@ export function HistoryScreen() {
       {filteredItems.length === 0 && !loading ? (
         <EmptyState
           icon={search ? 'search-outline' : 'time-outline'}
-          title={search ? 'No results found' : activeFilter === 'all' ? 'No download history' : `No ${activeChip.label} downloads`}
+          title={
+            search
+              ? 'No results found'
+              : activeFilter === 'all'
+              ? 'No download history'
+              : `No ${activeChip.label.toLowerCase()} downloads`
+          }
           description={
             search
               ? `No downloads match "${search}"`
@@ -246,17 +237,11 @@ export function HistoryScreen() {
         <FlatList
           data={filteredItems}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <DownloadCard item={item} onRemove={handleRemove} />
-          )}
+          renderItem={({ item }) => <DownloadCard item={item} onRemove={handleRemove} />}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl
-              refreshing={loading}
-              onRefresh={load}
-              tintColor={COLORS.primary}
-            />
+            <RefreshControl refreshing={loading} onRefresh={load} tintColor={COLORS.primary} />
           }
         />
       )}
@@ -285,49 +270,27 @@ const styles = StyleSheet.create({
   headerSub: { fontSize: 13, marginTop: 2 },
   headerActions: { flexDirection: 'row', gap: 8 },
   iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
+    width: 36, height: 36, borderRadius: 10,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1,
   },
   searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 8,
+    flexDirection: 'row', alignItems: 'center',
+    marginHorizontal: 16, marginBottom: 10,
+    paddingHorizontal: 12, paddingVertical: 10,
+    borderRadius: 12, borderWidth: 1, gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14, padding: 0 },
   filterScroll: { flexGrow: 0 },
-  filterRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingBottom: 10,
-    gap: 8,
-  },
+  filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingHorizontal: 12, paddingVertical: 7,
+    borderRadius: 20, borderWidth: 1.5,
   },
   chipLabel: { fontSize: 12, fontWeight: '700' },
   chipCount: {
-    minWidth: 18,
-    paddingHorizontal: 4,
-    height: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+    minWidth: 18, paddingHorizontal: 4, height: 16,
+    borderRadius: 8, alignItems: 'center', justifyContent: 'center',
   },
   chipCountText: { fontSize: 10, fontWeight: '700' },
   list: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
