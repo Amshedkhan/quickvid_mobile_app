@@ -26,7 +26,7 @@ import { DownloadCard } from '../components/download/DownloadCard';
 import { sanitizeUrl, detectPlatform } from '../utils/urlHelpers';
 
 export function HomeScreen({ navigation }: { navigation: any }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [url, setUrl] = useState('');
   const [urlError, setUrlError] = useState('');
   const [toast, setToast] = useState<{
@@ -89,7 +89,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: isDark ? colors.background : '#fff' }]} edges={['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           style={styles.scroll}
@@ -101,7 +101,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           }
         >
           {/* ── PINK TOP SECTION ──────────────────────────────────── */}
-          <View style={styles.pinkSection}>
+          <View style={[styles.pinkSection, { backgroundColor: isDark ? '#1A0808' : '#FFF0F0' }]}>
             {/* Wave decorations */}
             <View style={styles.waveTopLeft} />
             <View style={styles.waveTopRight} />
@@ -111,16 +111,16 @@ export function HomeScreen({ navigation }: { navigation: any }) {
               <View style={styles.logoRow}>
                 <QuickVidLogo size={40} />
                 <Text style={styles.headerTitle}>
-                  <Text style={styles.headerTitleBlack}>Quick</Text>
+                  <Text style={[styles.headerTitleBlack, { color: colors.text }]}>Quick</Text>
                   <Text style={styles.headerTitleRed}>Vid</Text>
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => navigation.getParent()?.navigate('Settings')}
                 hitSlop={8}
-                style={styles.settingsBtn}
+                style={[styles.settingsBtn, { backgroundColor: isDark ? colors.card : 'rgba(255,255,255,0.8)' }]}
               >
-                <Ionicons name="settings-outline" size={20} color="#555" />
+                <Ionicons name="settings-outline" size={20} color={colors.text} />
               </TouchableOpacity>
             </View>
 
@@ -132,14 +132,14 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 
           {/* Title + Subtitle */}
           <View style={styles.titleSection}>
-            <Text style={styles.titleText}>All-in-One Downloader</Text>
-            <Text style={styles.subtitleText}>Download your videos with ease</Text>
+            <Text style={[styles.titleText, { color: colors.text }]}>All-in-One Downloader</Text>
+            <Text style={[styles.subtitleText, { color: colors.textSecondary }]}>Download your videos with ease</Text>
           </View>
 
           {/* Input pill */}
-          <View style={[styles.inputPill, urlError ? styles.inputPillError : null]}>
-            <View style={styles.linkIconCircle}>
-              <Ionicons name="link-outline" size={18} color="#9CA3AF" />
+          <View style={[styles.inputPill, { backgroundColor: colors.card, borderColor: urlError ? COLORS.error : (isDark ? colors.border : '#FFD6D6') }, urlError ? styles.inputPillError : null]}>
+            <View style={[styles.linkIconCircle, { backgroundColor: isDark ? colors.inputBackground : '#F5F5F5' }]}>
+              <Ionicons name="link-outline" size={18} color={colors.textMuted} />
             </View>
             <TextInput
               ref={inputRef}
@@ -147,12 +147,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
               onChangeText={handleUrlChange}
               onSubmitEditing={handleGetOptions}
               placeholder="Paste video link here..."
-              placeholderTextColor="#BDBDBD"
+              placeholderTextColor={colors.textMuted}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
               returnKeyType="go"
-              style={styles.textInput}
+              style={[styles.textInput, { color: colors.text }]}
             />
             {url.length > 0 ? (
               <TouchableOpacity
@@ -162,7 +162,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                 <Ionicons name="close-circle" size={18} color="#9CA3AF" />
               </TouchableOpacity>
             ) : null}
-            <View style={styles.inputDivider} />
+            <View style={[styles.inputDivider, { backgroundColor: colors.border }]} />
             <TouchableOpacity onPress={handlePaste} style={styles.copyBtn} hitSlop={4}>
               <Ionicons name="copy-outline" size={20} color="#9CA3AF" />
             </TouchableOpacity>
@@ -235,13 +235,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' },
+  safe: { flex: 1 },
   scroll: { flex: 1 },
   content: { paddingBottom: 40 },
 
   // Pink top section
   pinkSection: {
-    backgroundColor: '#FFF0F0',
     paddingBottom: 24,
     overflow: 'hidden',
   },
@@ -285,9 +284,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.2,
   },
-  headerTitleBlack: {
-    color: '#1A1A1A',
-  },
+  headerTitleBlack: {},
   headerTitleRed: {
     color: '#E53935',
   },
@@ -295,7 +292,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.8)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -315,13 +311,11 @@ const styles = StyleSheet.create({
   titleText: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#1A1A1A',
     textAlign: 'center',
     letterSpacing: 0.2,
   },
   subtitleText: {
     fontSize: 14,
-    color: '#6B7280',
     textAlign: 'center',
     marginTop: 4,
   },
@@ -330,7 +324,6 @@ const styles = StyleSheet.create({
   inputPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     borderRadius: 30,
     marginHorizontal: 20,
     paddingVertical: 6,
@@ -345,7 +338,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFD6D6',
   },
   inputPillError: {
-    borderColor: COLORS.error,
     borderWidth: 1.5,
   },
   linkIconCircle: {
@@ -362,7 +354,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingLeft: 8,
     fontSize: 15,
-    color: '#1A1A1A',
   },
   inputDivider: {
     width: 1,
@@ -436,7 +427,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#1A1A1A',
   },
   seeAll: {
     color: '#E53935',

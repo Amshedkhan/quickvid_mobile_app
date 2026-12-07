@@ -44,10 +44,11 @@ const TAB_CONFIG: Record<string, {
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const safeBottom = Math.max(insets.bottom, 8);
 
   return (
-    <View style={[styles.tabBar, { paddingBottom: safeBottom }]}>
+    <View style={[styles.tabBar, { backgroundColor: colors.tabBar, paddingBottom: safeBottom }]}>
       {state.routes.map((route: (typeof state.routes)[number], index: number) => {
         const isFocused = state.index === index;
         const config = TAB_CONFIG[route.name] ?? {
@@ -75,11 +76,11 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           });
         };
 
-        const color = isFocused ? COLORS.primary : '#9CA3AF';
+        const color = isFocused ? COLORS.primary : colors.textMuted;
 
         return (
           <React.Fragment key={route.key}>
-            {index > 0 && <View style={styles.tabDivider} />}
+            {index > 0 && <View style={[styles.tabDivider, { backgroundColor: colors.tabBarBorder }]} />}
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityState={isFocused ? { selected: true } : {}}
@@ -182,8 +183,8 @@ function BottomTabs() {
       screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="HomeTab" component={HomeStackNavigator} />
-      <Tab.Screen name="Downloads" component={DownloadsScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
+      <Tab.Screen name="Downloads" component={DownloadsScreen} />
       <Tab.Screen name="Settings" component={SettingsStackNavigator} />
     </Tab.Navigator>
   );
@@ -223,7 +224,6 @@ export function AppNavigation() {
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     shadowColor: '#000',
@@ -249,7 +249,6 @@ const styles = StyleSheet.create({
   tabDivider: {
     width: 1,
     height: 32,
-    backgroundColor: '#E5E7EB',
     alignSelf: 'center',
   },
 });
