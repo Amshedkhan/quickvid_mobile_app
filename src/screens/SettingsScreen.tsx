@@ -14,6 +14,7 @@ import { useTheme } from '../hooks/useTheme';
 import { useAppVersion, useAppHealth } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
 import { Card } from '../components/common/Card';
+import { QuickVidLogo } from '../components/common/QuickVidLogo';
 import { ThemeMode } from '../context/ThemeContext';
 import { SettingsStackParamList } from '../navigation/types';
 
@@ -167,11 +168,9 @@ export function SettingsScreen({ navigation }: Props) {
 
         {/* ── App identity card ────────────────────────────────────── */}
         <Card style={[styles.card, styles.aboutCard]}>
-          <View style={[styles.logoMini, { backgroundColor: `${COLORS.primary}20` }]}>
-            <Text style={[styles.logoEmoji, { color: COLORS.primary }]}>▶</Text>
-          </View>
+          <QuickVidLogo size={56} />
           <Text style={[styles.appName, { color: colors.text }]}>QuickVid</Text>
-          <Text style={[styles.appTagline, { color: colors.textSecondary }]}>Fast Video Downloader</Text>
+          <Text style={[styles.appTagline, { color: colors.textSecondary }]}>All-in-One Downloader</Text>
           <Text style={[styles.appVersion, { color: colors.textMuted }]}>
             v{version?.app ?? '1.0.0'}
           </Text>
@@ -264,15 +263,6 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 8,
   },
-  logoMini: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  logoEmoji: { fontSize: 28 },
   appName: { fontSize: 20, fontWeight: '800' },
   appTagline: { fontSize: 13 },
   appVersion: { fontSize: 12 },

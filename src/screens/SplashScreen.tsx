@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Animated,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { COLORS } from '../constants/colors';
+import { QuickVidLogo } from '../components/common/QuickVidLogo';
 import { fetchAppHealth } from '../services/appConfigService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
@@ -20,7 +19,6 @@ export function SplashScreen({ navigation }: Props) {
   const [taglineOpacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    // Animate logo in
     Animated.sequence([
       Animated.parallel([
         Animated.spring(logoScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
@@ -30,10 +28,8 @@ export function SplashScreen({ navigation }: Props) {
       Animated.timing(taglineOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
     ]).start();
 
-    // Check health in parallel
     fetchAppHealth().catch(() => {});
 
-    // Navigate after 2.5s
     const timer = setTimeout(() => {
       navigation.replace('MainTabs');
     }, 2500);
@@ -50,15 +46,13 @@ export function SplashScreen({ navigation }: Props) {
           { opacity: logoOpacity, transform: [{ scale: logoScale }] },
         ]}
       >
-        <View style={styles.logoBox}>
-          <Text style={styles.logoIcon}>▶</Text>
-        </View>
+        <QuickVidLogo size={96} />
       </Animated.View>
       <Animated.Text style={[styles.appName, { opacity: textOpacity }]}>
         QuickVid
       </Animated.Text>
       <Animated.Text style={[styles.tagline, { opacity: taglineOpacity }]}>
-        Download videos in seconds
+        All-in-One Downloader
       </Animated.Text>
     </View>
   );
@@ -67,23 +61,12 @@ export function SplashScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.primary,
+    backgroundColor: '#1A0808',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
   },
   logoContainer: { marginBottom: 8 },
-  logoBox: {
-    width: 100,
-    height: 100,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.4)',
-  },
-  logoIcon: { fontSize: 44, color: '#FFFFFF' },
   appName: {
     fontSize: 36,
     fontWeight: '800',
@@ -92,7 +75,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 15,
-    color: 'rgba(255,255,255,0.8)',
+    color: 'rgba(255,255,255,0.7)',
     letterSpacing: 0.3,
   },
 });

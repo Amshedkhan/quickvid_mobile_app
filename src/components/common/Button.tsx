@@ -7,7 +7,9 @@ import {
   ViewStyle,
   TextStyle,
   StyleProp,
+  View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/colors';
 import { useTheme } from '../../hooks/useTheme';
 
@@ -21,6 +23,7 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   fullWidth?: boolean;
+  leftIcon?: React.ComponentProps<typeof Ionicons>['name'];
 }
 
 export function Button({
@@ -33,6 +36,7 @@ export function Button({
   style,
   textStyle,
   fullWidth = false,
+  leftIcon,
 }: ButtonProps) {
   const { isDark, colors } = useTheme();
 
@@ -73,7 +77,17 @@ export function Button({
           color={variant === 'outline' || variant === 'ghost' ? COLORS.primary : '#FFFFFF'}
         />
       ) : (
-        <Text style={labelStyles}>{title}</Text>
+        <View style={styles.inner}>
+          {leftIcon ? (
+            <Ionicons
+              name={leftIcon}
+              size={size === 'sm' ? 14 : size === 'lg' ? 20 : 17}
+              color={variant === 'outline' || variant === 'ghost' ? COLORS.primary : '#fff'}
+              style={styles.leftIcon}
+            />
+          ) : null}
+          <Text style={labelStyles}>{title}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
@@ -81,11 +95,13 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
   },
+  inner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  leftIcon: {},
   fullWidth: { width: '100%' },
   sm: { paddingHorizontal: 12, paddingVertical: 8, minHeight: 36 },
   md: { paddingHorizontal: 20, paddingVertical: 12, minHeight: 48 },

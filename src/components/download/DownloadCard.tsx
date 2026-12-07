@@ -12,8 +12,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { HistoryItem } from '../../services/historyService';
 import { useTheme } from '../../hooks/useTheme';
 import { COLORS } from '../../constants/colors';
-import { formatRelativeDate, formatFileSize, formatDuration, truncate } from '../../utils/formatters';
-import { Card } from '../common/Card';
+import { formatFileSize, formatDuration, formatDate, truncate } from '../../utils/formatters';
 import { useActiveDownload } from '../../context/ActiveDownloadContext';
 
 interface DownloadCardProps {
@@ -28,7 +27,7 @@ function formatSpeed(bps: number): string {
 }
 
 export function DownloadCard({ item, onRemove }: DownloadCardProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { active } = useActiveDownload();
 
   const liveMatch = active?.jobId === item.jobId ? active : null;
@@ -47,6 +46,40 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   const totalBytes = liveProgress?.totalBytes ?? item.totalBytes ?? 0;
   const pct = totalBytes > 0 ? Math.round((bytesWritten / totalBytes) * 100) : 0;
 
+  const handleMenuPress = () => {
+    const hasAsset = !!item.assetId;
+    if (isActive && liveMatch) {
+      Alert.alert('Download Options', undefined, [
+        isDownloading
+          ? { text: 'Pause', onPress: liveMatch.onPause }
+          : { text: 'Resume', onPress: liveMatch.onResume },
+        { text: 'Cancel', style: 'destructive', onPress: liveMatch.onCancel },
+        { text: 'Dismiss', style: 'cancel' },
+      ]);
+      return;
+    }
+    if (hasAsset) {
+      Alert.alert('Remove Download', 'What would you like to do?', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove from History', onPress: () => onRemove?.(item.id) },
+        {
+          text: 'Delete from Device',
+          style: 'destructive',
+          onPress: async () => {
+            try { await MediaLibrary.deleteAssetsAsync([item.assetId!]); } catch {}
+            onRemove?.(item.id);
+          },
+        },
+      ]);
+    } else {
+      Alert.alert('Remove', 'Remove this entry from history?', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: () => onRemove?.(item.id) },
+      ]);
+    }
+  };
+
+  // Status display
   const statusColor = isCompleted
     ? COLORS.success
     : isFailed
@@ -55,7 +88,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
     ? colors.textMuted
     : isPaused
     ? COLORS.warning
-    : COLORS.secondary;
+    : COLORS.primary;
 
   const statusIcon: React.ComponentProps<typeof Ionicons>['name'] = isCompleted
     ? 'checkmark-circle'
@@ -65,7 +98,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
     ? 'ban-outline'
     : isPaused
     ? 'pause-circle'
-    : 'cloud-download-outline';
+    : 'cloud-download';
 
   const statusLabel = isCompleted
     ? 'Completed'
@@ -77,38 +110,17 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
     ? 'Paused'
     : 'Downloading';
 
-  const handleDelete = () => {
-    if (item.assetId) {
-      Alert.alert(
-        'Remove Download',
-        'Remove from history only, or also delete the file from your device?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'History only', onPress: () => onRemove?.(item.id) },
-          {
-            text: 'History + Device',
-            style: 'destructive',
-            onPress: async () => {
-              try { await MediaLibrary.deleteAssetsAsync([item.assetId!]); } catch {}
-              onRemove?.(item.id);
-            },
-          },
-        ]
-      );
-    } else {
-      Alert.alert(
-        'Remove Download',
-        'Remove this entry from your history?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Remove', style: 'destructive', onPress: () => onRemove?.(item.id) },
-        ]
-      );
-    }
-  };
+  // Meta line: "MP4 · 12.5 MB"
+  const metaParts: string[] = [];
+  if (item.format) metaParts.push(item.format.toUpperCase());
+  if (item.fileSize && isCompleted) metaParts.push(formatFileSize(item.fileSize));
+  else if (item.duration) metaParts.push(formatDuration(item.duration));
+  const metaLine = metaParts.join(' · ');
+
+  const dateStr = formatDate(item.downloadedAt);
 
   return (
-    <Card style={styles.card} padding={12}>
+    <View style={[styles.card, { backgroundColor: colors.card, shadowColor: isDark ? 'transparent' : '#00000014' }]}>
       <View style={styles.row}>
         {/* Thumbnail */}
         <View style={styles.thumbWrap}>
@@ -119,164 +131,86 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
               <Ionicons name="videocam-outline" size={22} color={colors.textMuted} />
             </View>
           )}
-          {/* Generic status dot */}
-          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
         </View>
 
         {/* Info */}
         <View style={styles.info}>
-          <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
-            {truncate(item.videoTitle, 80)}
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
+            {truncate(item.videoTitle, 60)}
           </Text>
 
-          {/* Meta: format · duration · size */}
-          <View style={styles.metaRow}>
-            {item.format ? (
-              <View style={[styles.formatChip, { backgroundColor: `${COLORS.primary}12` }]}>
-                <Text style={[styles.formatChipText, { color: COLORS.primary }]}>
-                  {item.format.toUpperCase()}
-                </Text>
-              </View>
-            ) : null}
-            {item.duration ? (
-              <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                {formatDuration(item.duration)}
-              </Text>
-            ) : null}
-            {item.fileSize && isCompleted ? (
-              <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                · {formatFileSize(item.fileSize)}
-              </Text>
-            ) : null}
-          </View>
+          {metaLine ? (
+            <Text style={[styles.meta, { color: colors.textMuted }]}>{metaLine}</Text>
+          ) : null}
 
-          {/* Progress bar for active / paused */}
+          {/* Progress bar for active */}
           {isActive && totalBytes > 0 ? (
             <View style={[styles.progressTrack, { backgroundColor: colors.inputBackground }]}>
               <View
                 style={[
                   styles.progressFill,
-                  { backgroundColor: isPaused ? COLORS.warning : COLORS.secondary, width: `${pct}%` },
+                  { backgroundColor: isPaused ? COLORS.warning : COLORS.primary, width: `${pct}%` },
                 ]}
               />
             </View>
           ) : null}
 
-          {/* Bytes + speed for active */}
-          {isActive && bytesWritten > 0 ? (
-            <View style={styles.progressInfo}>
-              <Text style={[styles.progressText, { color: colors.textMuted }]}>
-                {formatFileSize(bytesWritten)}
-                {totalBytes > 0 ? ` / ${formatFileSize(totalBytes)}` : ''}
-              </Text>
-              {totalBytes > 0 ? (
-                <Text style={[styles.progressPct, { color: statusColor }]}>{pct}%</Text>
-              ) : null}
-              {liveProgress && isDownloading && liveProgress.speedBps > 0 ? (
-                <Text style={[styles.progressText, { color: colors.textMuted }]}>
-                  · {formatSpeed(liveProgress.speedBps)}
-                </Text>
-              ) : null}
-            </View>
+          {/* Speed for active */}
+          {isActive && liveProgress && liveProgress.speedBps > 0 ? (
+            <Text style={[styles.meta, { color: colors.textMuted }]}>
+              {formatFileSize(bytesWritten)}{totalBytes > 0 ? ` / ${formatFileSize(totalBytes)}` : ''}
+              {' · '}{formatSpeed(liveProgress.speedBps)}
+            </Text>
           ) : null}
 
-          {/* Status + date */}
-          <View style={styles.footer}>
-            <Ionicons name={statusIcon} size={12} color={statusColor} />
+          {/* Status row */}
+          <View style={styles.statusRow}>
+            <Ionicons name={statusIcon} size={14} color={statusColor} />
             <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
             <Text style={[styles.dot, { color: colors.textMuted }]}>·</Text>
-            <Text style={[styles.dateText, { color: colors.textMuted }]}>
-              {formatRelativeDate(item.downloadedAt)}
-            </Text>
+            <Text style={[styles.dateText, { color: colors.textMuted }]}>{dateStr}</Text>
           </View>
-
-          {/* Pause / Resume / Cancel for active items */}
-          {isActive && liveMatch ? (
-            <View style={styles.controlRow}>
-              {isDownloading ? (
-                <TouchableOpacity
-                  onPress={liveMatch.onPause}
-                  style={[styles.ctrlBtn, { backgroundColor: `${COLORS.warning}18`, borderColor: `${COLORS.warning}40` }]}
-                  hitSlop={4}
-                >
-                  <Ionicons name="pause" size={12} color={COLORS.warning} />
-                  <Text style={[styles.ctrlText, { color: COLORS.warning }]}>Pause</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={liveMatch.onResume}
-                  style={[styles.ctrlBtn, { backgroundColor: `${COLORS.secondary}18`, borderColor: `${COLORS.secondary}40` }]}
-                  hitSlop={4}
-                >
-                  <Ionicons name="play" size={12} color={COLORS.secondary} />
-                  <Text style={[styles.ctrlText, { color: COLORS.secondary }]}>Resume</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                onPress={liveMatch.onCancel}
-                style={[styles.ctrlBtn, { backgroundColor: `${COLORS.error}18`, borderColor: `${COLORS.error}40` }]}
-                hitSlop={4}
-              >
-                <Ionicons name="close" size={12} color={COLORS.error} />
-                <Text style={[styles.ctrlText, { color: COLORS.error }]}>Cancel</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
         </View>
 
-        {/* Remove button */}
+        {/* Three-dot menu */}
         {onRemove ? (
-          <TouchableOpacity onPress={handleDelete} style={styles.removeBtn} hitSlop={8}>
-            <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
+          <TouchableOpacity onPress={handleMenuPress} style={styles.menuBtn} hitSlop={8}>
+            <Ionicons name="ellipsis-vertical" size={18} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: 8 },
-  row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  card: {
+    borderRadius: 14,
+    marginBottom: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
 
-  thumbWrap: { position: 'relative', flexShrink: 0 },
-  thumb: { width: 80, height: 56, borderRadius: 10 },
+  thumbWrap: { flexShrink: 0 },
+  thumb: { width: 68, height: 52, borderRadius: 10 },
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  statusDot: {
-    position: 'absolute',
-    bottom: 5,
-    right: 5,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    borderWidth: 1.5,
-    borderColor: '#fff',
-  },
 
-  info: { flex: 1, gap: 5 },
-  title: { fontSize: 13, fontWeight: '600', lineHeight: 18 },
+  info: { flex: 1, gap: 3 },
+  title: { fontSize: 14, fontWeight: '700', lineHeight: 19 },
+  meta: { fontSize: 12, lineHeight: 16 },
 
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  formatChip: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5 },
-  formatChipText: { fontSize: 10, fontWeight: '700' },
-  metaText: { fontSize: 11 },
-
-  progressTrack: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 2 },
+  progressTrack: { height: 3, borderRadius: 2, overflow: 'hidden', marginVertical: 2 },
   progressFill: { height: '100%', borderRadius: 2 },
-  progressInfo: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  progressText: { fontSize: 10 },
-  progressPct: { fontSize: 10, fontWeight: '700' },
 
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statusText: { fontSize: 11, fontWeight: '600' },
-  dot: { fontSize: 11 },
-  dateText: { fontSize: 11 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  statusText: { fontSize: 12, fontWeight: '600' },
+  dot: { fontSize: 12 },
+  dateText: { fontSize: 12 },
 
-  controlRow: { flexDirection: 'row', gap: 6, marginTop: 2 },
-  ctrlBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 3,
-    paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, borderWidth: 1,
-  },
-  ctrlText: { fontSize: 11, fontWeight: '600' },
-  removeBtn: { padding: 4, alignSelf: 'flex-start', marginTop: 2 },
+  menuBtn: { padding: 4 },
 });
