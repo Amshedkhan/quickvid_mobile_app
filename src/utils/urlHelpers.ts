@@ -1,6 +1,6 @@
 export type PlatformId = 'youtube' | 'facebook' | 'instagram' | 'tiktok' | 'unknown';
 
-const PLATFORM_PATTERNS: Array<{ id: PlatformId; patterns: RegExp[] }> = [
+const PLATFORM_PATTERNS: { id: PlatformId; patterns: RegExp[] }[] = [
   {
     id: 'youtube',
     patterns: [

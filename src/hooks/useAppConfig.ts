@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, startTransition } from 'react';
 import {
   fetchAppConfig,
   fetchAppHealth,
@@ -26,7 +26,7 @@ export function useAppConfig() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { startTransition(() => { void load(); }); }, [load]);
 
   return { config, loading, error, reload: load };
 }
@@ -72,7 +72,7 @@ export function useAppVersion() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { startTransition(() => { void load(); }); }, [load]);
 
   return { version, loading, error, reload: load };
 }

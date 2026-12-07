@@ -19,7 +19,7 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
-  const { colors, primary } = useTheme();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.container}>

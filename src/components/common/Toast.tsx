@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Text, StyleSheet, ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Animated, Text, StyleSheet } from 'react-native';
 import { COLORS } from '../../constants/colors';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -20,7 +20,7 @@ const TYPE_COLORS: Record<ToastType, string> = {
 };
 
 export function Toast({ visible, message, type = 'info', duration = 3000, onHide }: ToastProps) {
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (visible) {

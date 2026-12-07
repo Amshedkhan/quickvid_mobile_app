@@ -6,6 +6,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../navigation/types';
 import { useTheme } from '../hooks/useTheme';
@@ -139,6 +140,13 @@ export function VideoPreviewScreen({ navigation, route }: Props) {
           fullWidth
           size="lg"
         />
+        {/* Content rights notice */}
+        <View style={styles.rightsNotice}>
+          <Ionicons name="information-circle-outline" size={13} color={colors.textMuted} />
+          <Text style={[styles.rightsText, { color: colors.textMuted }]}>
+            Only download content you own or have permission to save.
+          </Text>
+        </View>
       </View>
 
       <Toast
@@ -169,4 +177,11 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   selectedLabel: { fontSize: 13, textAlign: 'center' },
+  rightsNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  rightsText: { fontSize: 11, textAlign: 'center' },
 });

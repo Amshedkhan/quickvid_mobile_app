@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Animated, StyleSheet, Text } from 'react-native';
 import { COLORS } from '../../constants/colors';
 import { useTheme } from '../../hooks/useTheme';
@@ -19,10 +19,10 @@ export function ProgressBar({
   animated: isAnimated = false,
 }: ProgressBarProps) {
   const { colors } = useTheme();
-  const fillAnim = useRef(new Animated.Value(0)).current;
-  const shimmerAnim = useRef(new Animated.Value(-1)).current;
-  const pulseAnim = useRef(new Animated.Value(1)).current;
-  const indeterminateAnim = useRef(new Animated.Value(-0.4)).current;
+  const [fillAnim] = useState(() => new Animated.Value(0));
+  const [shimmerAnim] = useState(() => new Animated.Value(-1));
+  const [pulseAnim] = useState(() => new Animated.Value(1));
+  const [indeterminateAnim] = useState(() => new Animated.Value(-0.4));
 
   const isIndeterminate = isAnimated && progress === 0;
 

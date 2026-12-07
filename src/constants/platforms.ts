@@ -13,7 +13,7 @@ export const PLATFORMS: Platform[] = [
     name: 'YouTube',
     enabled: true,
     comingSoon: false,
-    icon: 'logo-youtube',
+    icon: 'play-circle',
     color: '#FF0000',
   },
   {
@@ -21,7 +21,7 @@ export const PLATFORMS: Platform[] = [
     name: 'Facebook',
     enabled: true,
     comingSoon: false,
-    icon: 'logo-facebook',
+    icon: 'globe',
     color: '#1877F2',
   },
   {
@@ -29,7 +29,7 @@ export const PLATFORMS: Platform[] = [
     name: 'Instagram',
     enabled: true,
     comingSoon: false,
-    icon: 'logo-instagram',
+    icon: 'camera',
     color: '#E1306C',
   },
   {
@@ -37,7 +37,7 @@ export const PLATFORMS: Platform[] = [
     name: 'TikTok',
     enabled: true,
     comingSoon: false,
-    icon: 'music-note',  // MaterialCommunityIcons — use PlatformIcon component to render
+    icon: 'musical-notes',
     color: '#010101',
   },
 ];

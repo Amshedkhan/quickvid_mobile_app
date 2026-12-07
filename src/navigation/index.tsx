@@ -6,19 +6,29 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/colors';
 import { useTheme } from '../hooks/useTheme';
-import { RootStackParamList, HomeStackParamList, BottomTabParamList } from './types';
+import {
+  RootStackParamList,
+  HomeStackParamList,
+  SettingsStackParamList,
+  BottomTabParamList,
+} from './types';
 
 import { SplashScreen } from '../screens/SplashScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { VideoPreviewScreen } from '../screens/VideoPreviewScreen';
 import { DownloadProgressScreen } from '../screens/DownloadProgressScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
-import { SettingsScreen } from '../screens/SettingsScreen';
 import { DownloadsScreen } from '../screens/DownloadsScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
+import { PrivacyPolicyScreen } from '../screens/PrivacyPolicyScreen';
+import { TermsOfServiceScreen } from '../screens/TermsOfServiceScreen';
+import { CopyrightInfoScreen } from '../screens/CopyrightInfoScreen';
+import { AboutScreen } from '../screens/AboutScreen';
 
-const RootStack = createNativeStackNavigator<RootStackParamList>();
-const HomeStack = createNativeStackNavigator<HomeStackParamList>();
-const Tab = createBottomTabNavigator<BottomTabParamList>();
+const RootStack    = createNativeStackNavigator<RootStackParamList>();
+const HomeStack    = createNativeStackNavigator<HomeStackParamList>();
+const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
+const Tab          = createBottomTabNavigator<BottomTabParamList>();
 
 function HomeStackNavigator() {
   const { colors } = useTheme();
@@ -37,23 +47,56 @@ function HomeStackNavigator() {
       <HomeStack.Screen
         name="VideoPreview"
         component={VideoPreviewScreen}
-        options={{
-          headerShown: true,
-          headerTitle: 'Choose Quality',
-          ...headerOptions,
-        }}
+        options={{ headerShown: true, headerTitle: 'Choose Quality', ...headerOptions }}
       />
 
       <HomeStack.Screen
         name="DownloadProgress"
         component={DownloadProgressScreen}
-        options={{
-          headerShown: true,
-          headerTitle: 'Downloading',
-          ...headerOptions,
-        }}
+        options={{ headerShown: true, headerTitle: 'Downloading', ...headerOptions }}
       />
     </HomeStack.Navigator>
+  );
+}
+
+function SettingsStackNavigator() {
+  const { colors } = useTheme();
+
+  const headerOptions = {
+    headerTintColor: COLORS.primary,
+    headerStyle: { backgroundColor: colors.card },
+    headerTitleStyle: { color: colors.text, fontWeight: '700' as const },
+    headerBackTitle: 'Back',
+  };
+
+  return (
+    <SettingsStack.Navigator screenOptions={{ headerShown: false }}>
+      <SettingsStack.Screen name="SettingsMain" component={SettingsScreen} />
+
+      <SettingsStack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicyScreen}
+        options={{ headerShown: true, headerTitle: 'Privacy Policy', ...headerOptions }}
+      />
+
+      <SettingsStack.Screen
+        name="TermsOfService"
+        component={TermsOfServiceScreen}
+        options={{ headerShown: true, headerTitle: 'Terms of Service', ...headerOptions }}
+      />
+
+      <SettingsStack.Screen
+        name="CopyrightInfo"
+        component={CopyrightInfoScreen}
+        options={{ headerShown: true, headerTitle: 'Copyright Information', ...headerOptions }}
+      />
+
+      <SettingsStack.Screen
+        name="About"
+        component={AboutScreen}
+        options={{ headerShown: true, headerTitle: 'About QuickVid', ...headerOptions }}
+      />
+    </SettingsStack.Navigator>
   );
 }
 
@@ -61,7 +104,6 @@ function BottomTabs() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
-  // Safe bottom padding: respect system nav bar but always leave at least 4dp breathing room
   const safeBottom = Math.max(insets.bottom, 4);
 
   return (
@@ -85,7 +127,6 @@ function BottomTabs() {
           borderTopWidth: 1,
           paddingTop: 6,
           paddingBottom: safeBottom,
-          // No hardcoded height — let content size determine it
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -98,14 +139,10 @@ function BottomTabs() {
         headerShown: false,
       })}
     >
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeStackNavigator}
-        options={{ tabBarLabel: 'Home' }}
-      />
+      <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ tabBarLabel: 'Home' }} />
       <Tab.Screen name="Downloads" component={DownloadsScreen} options={{ tabBarLabel: 'Downloads' }} />
       <Tab.Screen name="History" component={HistoryScreen} options={{ tabBarLabel: 'History' }} />
-      <Tab.Screen name="Settings" component={SettingsScreen} options={{ tabBarLabel: 'Settings' }} />
+      <Tab.Screen name="Settings" component={SettingsStackNavigator} options={{ tabBarLabel: 'Settings' }} />
     </Tab.Navigator>
   );
 }
@@ -127,9 +164,9 @@ export function AppNavigation() {
         },
         fonts: {
           regular: { fontFamily: 'System', fontWeight: 'normal' as const },
-          medium: { fontFamily: 'System', fontWeight: '500' as const },
-          bold: { fontFamily: 'System', fontWeight: '700' as const },
-          heavy: { fontFamily: 'System', fontWeight: '800' as const },
+          medium:  { fontFamily: 'System', fontWeight: '500' as const },
+          bold:    { fontFamily: 'System', fontWeight: '700' as const },
+          heavy:   { fontFamily: 'System', fontWeight: '800' as const },
         },
       }}
     >

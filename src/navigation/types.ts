@@ -15,6 +15,14 @@ export type HomeStackParamList = {
   };
 };
 
+export type SettingsStackParamList = {
+  SettingsMain: undefined;
+  PrivacyPolicy: undefined;
+  TermsOfService: undefined;
+  CopyrightInfo: undefined;
+  About: undefined;
+};
+
 export type RootStackParamList = {
   Splash: undefined;
   MainTabs: undefined;

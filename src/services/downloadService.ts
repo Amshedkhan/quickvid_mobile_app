@@ -56,8 +56,7 @@ export async function fetchDownloadStatus(
 }
 
 export function getFileDownloadUrl(jobId: string): string {
-  const { EXPO_PUBLIC_API_BASE_URL } = process.env;
-  const base = EXPO_PUBLIC_API_BASE_URL ?? 'https://quickvid.info/api/v1';
+  const base = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://quickvid.info/api/v1';
   return `${base}${ENDPOINTS.DOWNLOAD_FILE(jobId)}`;
 }
 
@@ -70,8 +69,7 @@ export function getSocialStreamUrl(
   platform: 'instagram' | 'tiktok' | 'facebook',
   videoUrl: string
 ): string {
-  const { EXPO_PUBLIC_API_BASE_URL } = process.env;
-  const base = (EXPO_PUBLIC_API_BASE_URL ?? 'https://quickvid.info/api/v1')
+  const base = (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://quickvid.info/api/v1')
     .replace(/\/api\/v1\/?$/, '/api');
   return `${base}/${platform}/stream?url=${encodeURIComponent(videoUrl)}`;
 }

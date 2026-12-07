@@ -107,7 +107,7 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastBytesRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const progressAnim = useRef(new Animated.Value(0)).current;
+  const [progressAnim] = useState(() => new Animated.Value(0));
   const downloadResumableRef = useRef<FileSystem.DownloadResumable | null>(null);
   const socialPauseStateRef = useRef<any>(null);
   // Set BEFORE pauseAsync() so downloadAsync() can't slip past the guard

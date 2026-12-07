@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { Text, StyleSheet, Animated } from 'react-native';
 import { COLORS } from '../../constants/colors';
 
 export function NetworkBanner() {
   // React Native doesn't ship a NetInfo hook natively in Expo bare.
   // We use a simple fetch-based check here as a lightweight alternative.
   const [isOffline, setIsOffline] = useState(false);
-  const translateY = React.useRef(new Animated.Value(-40)).current;
+  const [translateY] = useState(() => new Animated.Value(-40));
 
   useEffect(() => {
     const check = async () => {

@@ -243,7 +243,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             <View style={styles.appHeaderText}>
               <Text style={[styles.appName, { color: colors.text }]}>QuickVid</Text>
               <Text style={[styles.appTagline, { color: colors.textSecondary }]}>
-                Download any video
+                Fast video downloader · Independent app
               </Text>
             </View>
           </View>

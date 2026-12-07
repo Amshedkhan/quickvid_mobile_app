@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../hooks/useTheme';
 
@@ -11,7 +11,7 @@ interface SkeletonProps {
 
 export function LoadingSkeleton({ width = '100%', height = 16, borderRadius = 8, style }: SkeletonProps) {
   const { colors } = useTheme();
-  const animation = useRef(new Animated.Value(0)).current;
+  const [animation] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const anim = Animated.loop(

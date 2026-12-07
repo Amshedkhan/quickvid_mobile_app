@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, startTransition } from 'react';
 import {
   getHistory,
   addHistoryItem,
@@ -22,9 +22,7 @@ export function useHistory() {
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { startTransition(() => { void load(); }); }, [load]);
 
   const add = useCallback(
     async (item: HistoryItem) => {

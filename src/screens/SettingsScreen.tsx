@@ -6,32 +6,27 @@ import {
   ScrollView,
   TouchableOpacity,
   Linking,
-  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../hooks/useTheme';
 import { useAppVersion, useAppHealth } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
 import { Card } from '../components/common/Card';
 import { ThemeMode } from '../context/ThemeContext';
+import { SettingsStackParamList } from '../navigation/types';
 
-export function SettingsScreen() {
-  const { colors, isDark, themeMode, setThemeMode } = useTheme();
+type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsMain'>;
+
+export function SettingsScreen({ navigation }: Props) {
+  const { colors, themeMode, setThemeMode } = useTheme();
   const { version, loading: versionLoading } = useAppVersion();
   const { health, loading: healthLoading, check: checkHealth } = useAppHealth();
 
-  useEffect(() => {
-    checkHealth();
-  }, [checkHealth]);
+  useEffect(() => { checkHealth(); }, [checkHealth]);
 
-  const openUrl = (url: string) => {
-    Linking.openURL(url).catch(() => {});
-  };
-
-  const handleThemeChange = (mode: ThemeMode) => {
-    setThemeMode(mode);
-  };
+  const openUrl = (url: string) => Linking.openURL(url).catch(() => {});
 
   const healthColor =
     health?.status === 'ok' || health?.status === 'healthy'
@@ -43,7 +38,7 @@ export function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={[styles.pageTitle, { color: colors.text }]}>Settings</Text>
 
-        {/* Appearance */}
+        {/* ── Appearance ───────────────────────────────────────────── */}
         <SectionHeader title="Appearance" colors={colors} />
         <Card style={styles.card}>
           <Text style={[styles.settingLabel, { color: colors.text }]}>Theme</Text>
@@ -58,14 +53,14 @@ export function SettingsScreen() {
                     borderColor: themeMode === mode ? COLORS.primary : colors.border,
                   },
                 ]}
-                onPress={() => handleThemeChange(mode)}
+                onPress={() => setThemeMode(mode)}
               >
-                <Text
-                  style={[
-                    styles.themeOptionText,
-                    { color: themeMode === mode ? '#fff' : colors.textSecondary },
-                  ]}
-                >
+                <Ionicons
+                  name={mode === 'light' ? 'sunny-outline' : mode === 'dark' ? 'moon-outline' : 'phone-portrait-outline'}
+                  size={14}
+                  color={themeMode === mode ? '#fff' : colors.textSecondary}
+                />
+                <Text style={[styles.themeOptionText, { color: themeMode === mode ? '#fff' : colors.textSecondary }]}>
                   {mode.charAt(0).toUpperCase() + mode.slice(1)}
                 </Text>
               </TouchableOpacity>
@@ -73,19 +68,13 @@ export function SettingsScreen() {
           </View>
         </Card>
 
-        {/* API Status */}
-        <SectionHeader title="API Status" colors={colors} />
+        {/* ── General ──────────────────────────────────────────────── */}
+        <SectionHeader title="General" colors={colors} />
         <Card style={styles.card}>
           <SettingRow
             icon="server-outline"
             label="Server Status"
-            value={
-              healthLoading
-                ? 'Checking...'
-                : health
-                ? health.status
-                : 'Unknown'
-            }
+            value={healthLoading ? 'Checking…' : health ? health.status : 'Unknown'}
             valueColor={healthLoading ? colors.textMuted : healthColor}
             colors={colors}
             onPress={checkHealth}
@@ -94,26 +83,36 @@ export function SettingsScreen() {
           <SettingRow
             icon="git-branch-outline"
             label="API Version"
-            value={versionLoading ? '...' : version?.api ?? 'Unknown'}
+            value={versionLoading ? '…' : version?.api ?? 'Unknown'}
             colors={colors}
           />
           <Divider colors={colors} />
           <SettingRow
             icon="phone-portrait-outline"
             label="App Version"
-            value={versionLoading ? '...' : version?.app ?? '1.0.0'}
+            value={versionLoading ? '…' : version?.app ?? '1.0.0'}
             colors={colors}
           />
         </Card>
 
-        {/* Legal */}
-        <SectionHeader title="Legal" colors={colors} />
+        {/* ── Download Preferences ─────────────────────────────────── */}
+        <SectionHeader title="Download Preferences" colors={colors} />
+        <Card style={[styles.card, styles.infoCard]} padding={14}>
+          <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} style={{ marginTop: 1 }} />
+          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+            Format and quality are selected per download. QuickVid automatically picks the best
+            available quality unless you choose a specific format on the preview screen.
+          </Text>
+        </Card>
+
+        {/* ── Privacy & Legal ──────────────────────────────────────── */}
+        <SectionHeader title="Privacy & Legal" colors={colors} />
         <Card style={styles.card}>
           <SettingRow
             icon="document-text-outline"
             label="Privacy Policy"
             colors={colors}
-            onPress={() => openUrl('https://quickvid.info/privacy')}
+            onPress={() => navigation.navigate('PrivacyPolicy')}
             showChevron
           />
           <Divider colors={colors} />
@@ -121,7 +120,27 @@ export function SettingsScreen() {
             icon="shield-checkmark-outline"
             label="Terms of Service"
             colors={colors}
-            onPress={() => openUrl('https://quickvid.info/terms')}
+            onPress={() => navigation.navigate('TermsOfService')}
+            showChevron
+          />
+          <Divider colors={colors} />
+          <SettingRow
+            icon="scale-outline"
+            label="Copyright Information"
+            colors={colors}
+            onPress={() => navigation.navigate('CopyrightInfo')}
+            showChevron
+          />
+        </Card>
+
+        {/* ── About ────────────────────────────────────────────────── */}
+        <SectionHeader title="About" colors={colors} />
+        <Card style={styles.card}>
+          <SettingRow
+            icon="information-circle-outline"
+            label="About QuickVid"
+            colors={colors}
+            onPress={() => navigation.navigate('About')}
             showChevron
           />
           <Divider colors={colors} />
@@ -134,25 +153,27 @@ export function SettingsScreen() {
           />
         </Card>
 
-        {/* Legal Disclaimer */}
+        {/* ── Content usage notice ─────────────────────────────────── */}
         <SectionHeader title="Content Usage" colors={colors} />
-        <Card style={styles.card} padding={16}>
+        <Card style={styles.card} padding={14}>
           <Text style={[styles.disclaimerText, { color: colors.textSecondary }]}>
-            QuickVid is a tool to help you save videos you have the right to download. Only download content you own or have explicit permission to save. Downloading copyrighted content without permission may violate the terms of service of the respective platforms and applicable laws.
+            QuickVid is an independent app. It is not affiliated with YouTube, Instagram, TikTok,
+            or Facebook.{'\n\n'}
+            Only download videos you own or have explicit permission to save. Downloading
+            copyrighted content without authorisation may violate applicable laws and platform
+            terms of service.
           </Text>
         </Card>
 
-        {/* About */}
+        {/* ── App identity card ────────────────────────────────────── */}
         <Card style={[styles.card, styles.aboutCard]}>
           <View style={[styles.logoMini, { backgroundColor: `${COLORS.primary}20` }]}>
-            <Text style={styles.logoEmoji}>▶</Text>
+            <Text style={[styles.logoEmoji, { color: COLORS.primary }]}>▶</Text>
           </View>
           <Text style={[styles.appName, { color: colors.text }]}>QuickVid</Text>
-          <Text style={[styles.appTagline, { color: colors.textSecondary }]}>
-            Fast video downloader
-          </Text>
+          <Text style={[styles.appTagline, { color: colors.textSecondary }]}>Fast Video Downloader</Text>
           <Text style={[styles.appVersion, { color: colors.textMuted }]}>
-            {version?.app ?? '1.0.0'}
+            v{version?.app ?? '1.0.0'}
           </Text>
         </Card>
       </ScrollView>
@@ -221,16 +242,22 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 8, paddingBottom: 40 },
   pageTitle: { fontSize: 24, fontWeight: '800', marginBottom: 8 },
   card: { gap: 0 },
+  infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  infoText: { flex: 1, fontSize: 13, lineHeight: 20 },
   themeRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   themeOption: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1.5,
-    alignItems: 'center',
   },
-  themeOptionText: { fontSize: 13, fontWeight: '600' },
+  themeOptionText: { fontSize: 12, fontWeight: '600' },
   settingLabel: { fontSize: 15, fontWeight: '600' },
+  disclaimerText: { fontSize: 13, lineHeight: 20 },
   aboutCard: {
     alignItems: 'center',
     paddingVertical: 24,
@@ -245,20 +272,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  logoEmoji: { fontSize: 28, color: COLORS.primary },
+  logoEmoji: { fontSize: 28 },
   appName: { fontSize: 20, fontWeight: '800' },
   appTagline: { fontSize: 13 },
   appVersion: { fontSize: 12 },
-  disclaimerText: { fontSize: 13, lineHeight: 20 },
 });
 
 const sectionStyles = StyleSheet.create({
-  header: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4, marginTop: 8 },
+  header: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    paddingHorizontal: 4,
+    marginTop: 8,
+  },
   divider: { height: 1, marginHorizontal: 16 },
 });
 
 const rowStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 16, gap: 12 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
   iconBox: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   label: { flex: 1, fontSize: 15 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
