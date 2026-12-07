@@ -281,5 +281,5 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   chipLabel: { fontSize: 13, fontWeight: '700' },
-  list: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
+  list: { paddingHorizontal: 16, paddingBottom: 100, paddingTop: 4 },
 });

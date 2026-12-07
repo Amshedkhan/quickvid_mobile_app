@@ -155,7 +155,7 @@ function SettingRow({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { padding: 16, gap: 12, paddingBottom: 40 },
+  content: { padding: 16, gap: 12, paddingBottom: 100 },
   pageTitle: { fontSize: 24, fontWeight: '800', marginBottom: 4 },
 
   brandCard: {

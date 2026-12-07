@@ -81,9 +81,9 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
 
   // Status display
   const statusColor = isCompleted
-    ? COLORS.success
+    ? '#1FAA3C'
     : isFailed
-    ? COLORS.error
+    ? '#EF4444'
     : isCancelled
     ? colors.textMuted
     : isPaused
@@ -120,7 +120,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   const dateStr = formatDate(item.downloadedAt);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, shadowColor: isDark ? 'transparent' : '#00000018' }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.border : '#ECEAF0', shadowColor: isDark ? 'transparent' : '#000' }]}>
       <View style={styles.row}>
         {/* Thumbnail */}
         <View style={styles.thumbWrap}>
@@ -191,19 +191,21 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 17,
     marginBottom: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    minHeight: 91,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
     elevation: 3,
   },
   row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
 
   thumbWrap: { flexShrink: 0, position: 'relative' },
-  thumb: { width: 80, height: 60, borderRadius: 10 },
+  thumb: { width: 112, height: 74, borderRadius: 11 },
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   playOverlay: {
     position: 'absolute',
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  info: { flex: 1, gap: 3 },
+  info: { flex: 1, gap: 4 },
   title: { fontSize: 15, fontWeight: '700', lineHeight: 20 },
   meta: { fontSize: 13, lineHeight: 17 },
 

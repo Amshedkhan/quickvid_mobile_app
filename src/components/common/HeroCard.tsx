@@ -21,14 +21,14 @@ export function HeroCard() {
         <View style={styles.boardBody}>
           {/* Clapper strip at top with stripes */}
           <View style={styles.clapperStrip}>
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
               <View
                 key={i}
                 style={[
                   styles.stripe,
                   {
                     backgroundColor: i % 2 === 0 ? '#fff' : '#1A0505',
-                    left: i * 20 - 4,
+                    left: i * 22 - 4,
                   },
                 ]}
               />
@@ -59,14 +59,15 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 24,
+    paddingVertical: 20,
     paddingHorizontal: 20,
     minHeight: 160,
+    // NO backgroundColor — transparent so screen background shows through
   },
 
   illustrationWrap: {
-    width: 180,
-    height: 140,
+    width: 220,
+    height: 160,
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
@@ -126,29 +127,29 @@ const styles = StyleSheet.create({
   // Board shadow
   boardShadow: {
     position: 'absolute',
-    width: 152,
-    height: 112,
+    width: 174,
+    height: 129,
     borderRadius: 14,
     backgroundColor: '#1A0505',
-    shadowColor: '#E53935',
+    shadowColor: '#E30613',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 16,
     elevation: 12,
-    top: 12,
-    left: 14,
+    top: 14,
+    left: 22,
   },
 
   // Main board
   boardBody: {
-    width: 150,
-    height: 110,
+    width: 170,
+    height: 125,
     borderRadius: 12,
     backgroundColor: '#1A0505',
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 10,
     zIndex: 1,
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
 
   // Clapper strip
   clapperStrip: {
-    height: 24,
+    height: 26,
     backgroundColor: '#1A0505',
     overflow: 'hidden',
     transform: [{ skewX: '-18deg' }],
@@ -179,23 +180,23 @@ const styles = StyleSheet.create({
 
   // Play circle
   playCircleOuter: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   playCircleInner: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#E53935',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#E30613',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#E53935',
+    shadowColor: '#E30613',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.6,
+    shadowOpacity: 0.5,
     shadowRadius: 8,
     elevation: 8,
   },
@@ -206,19 +207,18 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#E53935',
+    backgroundColor: '#E30613',
     alignItems: 'center',
     justifyContent: 'center',
-    // Positioned so it overlaps the board's bottom-right
     bottom: 2,
-    right: 4,
+    right: 10,
     zIndex: 2,
-    shadowColor: '#E53935',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
+    shadowColor: '#E30613',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
     elevation: 10,
     borderWidth: 3,
-    borderColor: '#FFF0F0',
+    borderColor: '#fff',
   },
 });

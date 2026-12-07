@@ -134,5 +134,5 @@ const styles = StyleSheet.create({
     borderRadius: 12, borderWidth: 1, gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14, padding: 0 },
-  list: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
+  list: { paddingHorizontal: 16, paddingBottom: 100, paddingTop: 4 },
 });

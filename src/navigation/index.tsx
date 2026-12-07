@@ -4,7 +4,6 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/colors';
 import { useTheme } from '../hooks/useTheme';
 import {
@@ -31,6 +30,8 @@ const HomeStack    = createNativeStackNavigator<HomeStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tab          = createBottomTabNavigator<BottomTabParamList>();
 
+const BRAND = '#E30613';
+
 const TAB_CONFIG: Record<string, {
   label: string;
   active: keyof typeof Ionicons.glyphMap;
@@ -43,65 +44,50 @@ const TAB_CONFIG: Record<string, {
 };
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const safeBottom = Math.max(insets.bottom, 8);
 
   return (
-    <View style={[styles.tabBar, { backgroundColor: colors.tabBar, paddingBottom: safeBottom }]}>
-      {state.routes.map((route: (typeof state.routes)[number], index: number) => {
-        const isFocused = state.index === index;
-        const config = TAB_CONFIG[route.name] ?? {
-          label: route.name,
-          active: 'grid' as keyof typeof Ionicons.glyphMap,
-          inactive: 'grid-outline' as keyof typeof Ionicons.glyphMap,
-        };
-        const { options } = descriptors[route.key];
+    // Transparent outer wrapper creates the floating effect and reserves correct space
+    <View style={[tabStyles.outer, { backgroundColor: 'transparent' }]}>
+      <View style={[tabStyles.inner, { backgroundColor: colors.tabBar, borderColor: '#F3EEF0' }]}>
+        {state.routes.map((route, index) => {
+          const isFocused = state.index === index;
+          const config = TAB_CONFIG[route.name] ?? { label: route.name, active: 'grid' as keyof typeof Ionicons.glyphMap, inactive: 'grid-outline' as keyof typeof Ionicons.glyphMap };
+          const { options } = descriptors[route.key];
+          const color = isFocused ? BRAND : colors.textMuted;
 
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name);
-          }
-        };
+          const onPress = () => {
+            const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!isFocused && !event.defaultPrevented) navigation.navigate(route.name);
+          };
+          const onLongPress = () => navigation.emit({ type: 'tabLongPress', target: route.key });
 
-        const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
-        };
-
-        const color = isFocused ? COLORS.primary : colors.textMuted;
-
-        return (
-          <React.Fragment key={route.key}>
-            {index > 0 && <View style={[styles.tabDivider, { backgroundColor: colors.tabBarBorder }]} />}
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              onPress={onPress}
-              onLongPress={onLongPress}
-              style={styles.tabItem}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name={isFocused ? config.active : config.inactive}
-                size={24}
-                color={color}
-              />
-              <Text style={[styles.tabLabel, { color }]}>
-                {config.label}
-              </Text>
-            </TouchableOpacity>
-          </React.Fragment>
-        );
-      })}
+          return (
+            <React.Fragment key={route.key}>
+              {index > 0 && <View style={tabStyles.divider} />}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={isFocused ? { selected: true } : {}}
+                accessibilityLabel={options.tabBarAccessibilityLabel}
+                onPress={onPress}
+                onLongPress={onLongPress}
+                style={tabStyles.tab}
+                activeOpacity={0.7}
+              >
+                <Ionicons
+                  name={isFocused ? config.active : config.inactive}
+                  size={26}
+                  color={color}
+                />
+                <Text style={[tabStyles.label, { color, fontWeight: isFocused ? '700' : '500' }]}>
+                  {config.label}
+                </Text>
+                {isFocused && <View style={tabStyles.activeBar} />}
+              </TouchableOpacity>
+            </React.Fragment>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -221,34 +207,48 @@ export function AppNavigation() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabBar: {
-    flexDirection: 'row',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 20,
-    paddingTop: 10,
+const tabStyles = StyleSheet.create({
+  outer: {
+    paddingHorizontal: 6,
+    paddingBottom: 20,
   },
-  tabItem: {
+  inner: {
+    height: 73,
+    borderRadius: 36,
+    flexDirection: 'row',
+    borderWidth: 1,
+    shadowColor: '#C50010',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 20,
+  },
+  tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    gap: 3,
+    gap: 2,
   },
-  tabLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+  label: {
+    fontSize: 13,
     includeFontPadding: false,
-    lineHeight: 14,
+    lineHeight: 16,
   },
-  tabDivider: {
+  activeBar: {
+    position: 'absolute',
+    bottom: 0,
+    width: 48,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#E30613',
+    // Center horizontally via transform
+    left: '50%' as any,
+    transform: [{ translateX: -24 }],
+  },
+  divider: {
     width: 1,
-    height: 32,
+    height: 47,
+    backgroundColor: '#F4CCCF',
     alignSelf: 'center',
   },
 });
