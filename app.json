@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "QuickVid",
+    "slug": "quickvid",
+    "scheme": "quickvid",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.quickvid.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#DB132F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.quickvid.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-secure-store",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow QuickVid to save videos to your photo library.",
+          "savePhotosPermission": "Allow QuickVid to save videos to your photo library.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      "expo-font",
+      "expo-asset"
+    ]
+  }
+}
