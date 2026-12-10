@@ -29,7 +29,10 @@ export function SettingsScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.pageTitle, { color: colors.text }]}>Settings</Text>
+        <View style={styles.pageTitleRow}>
+          <View style={styles.titleAccent} />
+          <Text style={[styles.pageTitle, { color: colors.text }]}>Settings</Text>
+        </View>
 
         {/* ── Top branding card ─────────────────────────────────── */}
         <View style={[styles.brandCard, { backgroundColor: colors.card }]}>
@@ -45,18 +48,16 @@ export function SettingsScreen({ navigation }: Props) {
             label="General Settings"
             subtitle="App preferences & downloads"
             colors={colors}
-            onPress={() => {}}
+            onPress={() => navigation.navigate('GeneralSettings')}
           />
           <Divider colors={colors} />
           <SettingRow
             icon="sunny-outline"
             label="Appearance"
-            subtitle={`Theme: ${themeMode.charAt(0).toUpperCase() + themeMode.slice(1)}`}
+            subtitle={`Theme: ${themeMode === 'dark' ? 'Dark' : 'Light'}`}
             colors={colors}
             onPress={() => {
-              // Cycle through themes inline
-              const next = themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'system' : 'light';
-              setThemeMode(next);
+              setThemeMode(themeMode === 'light' ? 'dark' : 'light');
             }}
           />
           <Divider colors={colors} />
@@ -156,7 +157,9 @@ function SettingRow({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 16, gap: 12, paddingBottom: 100 },
-  pageTitle: { fontSize: 24, fontWeight: '800', marginBottom: 4 },
+  pageTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
+  titleAccent: { width: 4, height: 32, borderRadius: 2, backgroundColor: '#E30613' },
+  pageTitle: { fontSize: 24, fontWeight: '800' },
 
   brandCard: {
     borderRadius: 20,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -24,11 +25,12 @@ import { PrivacyPolicyScreen } from '../screens/PrivacyPolicyScreen';
 import { TermsOfServiceScreen } from '../screens/TermsOfServiceScreen';
 import { CopyrightInfoScreen } from '../screens/CopyrightInfoScreen';
 import { AboutScreen } from '../screens/AboutScreen';
+import { GeneralSettingsScreen } from '../screens/GeneralSettingsScreen';
 
-const RootStack    = createNativeStackNavigator<RootStackParamList>();
-const HomeStack    = createNativeStackNavigator<HomeStackParamList>();
+const RootStack     = createNativeStackNavigator<RootStackParamList>();
+const HomeStack     = createNativeStackNavigator<HomeStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
-const Tab          = createBottomTabNavigator<BottomTabParamList>();
+const Tab           = createBottomTabNavigator<BottomTabParamList>();
 
 const BRAND = '#E30613';
 
@@ -37,24 +39,47 @@ const TAB_CONFIG: Record<string, {
   active: keyof typeof Ionicons.glyphMap;
   inactive: keyof typeof Ionicons.glyphMap;
 }> = {
-  HomeTab:   { label: 'Home',      active: 'home',           inactive: 'home-outline' },
-  Downloads: { label: 'Downloads', active: 'cloud-download', inactive: 'cloud-download-outline' },
-  History:   { label: 'History',   active: 'time',           inactive: 'time-outline' },
-  Settings:  { label: 'Settings',  active: 'settings',       inactive: 'settings-outline' },
+  HomeTab:   { label: 'Home',      active: 'home',            inactive: 'home-outline' },
+  History:   { label: 'History',   active: 'time',            inactive: 'time-outline' },
+  Downloads: { label: 'Downloads', active: 'cloud-download',  inactive: 'cloud-download-outline' },
+  Settings:  { label: 'Settings',  active: 'settings',        inactive: 'settings-outline' },
 };
 
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  // Bottom padding: safe-area inset on phones with home indicator, 8px minimum
+  const bottomPad = Math.max(insets.bottom, 8);
 
   return (
-    // Transparent outer wrapper creates the floating effect and reserves correct space
-    <View style={[tabStyles.outer, { backgroundColor: 'transparent' }]}>
-      <View style={[tabStyles.inner, { backgroundColor: colors.tabBar, borderColor: '#F3EEF0' }]}>
+    <View
+      style={[
+        tabStyles.outer,
+        {
+          paddingBottom: bottomPad,
+          backgroundColor: isDark ? colors.background : '#FFFFFF',
+        },
+      ]}
+    >
+      <View
+        style={[
+          tabStyles.inner,
+          {
+            backgroundColor: isDark ? colors.card : '#FFFFFF',
+            borderColor: isDark ? colors.border : '#F0E6E8',
+          },
+        ]}
+      >
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
-          const config = TAB_CONFIG[route.name] ?? { label: route.name, active: 'grid' as keyof typeof Ionicons.glyphMap, inactive: 'grid-outline' as keyof typeof Ionicons.glyphMap };
+          const config = TAB_CONFIG[route.name] ?? {
+            label: route.name,
+            active: 'grid' as keyof typeof Ionicons.glyphMap,
+            inactive: 'grid-outline' as keyof typeof Ionicons.glyphMap,
+          };
           const { options } = descriptors[route.key];
-          const color = isFocused ? BRAND : colors.textMuted;
+          const color = isFocused ? BRAND : (isDark ? colors.textMuted : '#8B8FA8');
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -64,7 +89,9 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
           return (
             <React.Fragment key={route.key}>
-              {index > 0 && <View style={tabStyles.divider} />}
+              {index > 0 && (
+                <View style={[tabStyles.divider, { backgroundColor: isDark ? colors.border : '#F4CCCF' }]} />
+              )}
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityState={isFocused ? { selected: true } : {}}
@@ -76,7 +103,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               >
                 <Ionicons
                   name={isFocused ? config.active : config.inactive}
-                  size={26}
+                  size={24}
                   color={color}
                 />
                 <Text style={[tabStyles.label, { color, fontWeight: isFocused ? '700' : '500' }]}>
@@ -105,13 +132,11 @@ function HomeStackNavigator() {
   return (
     <HomeStack.Navigator screenOptions={{ headerShown: false }}>
       <HomeStack.Screen name="Home" component={HomeScreen} />
-
       <HomeStack.Screen
         name="VideoPreview"
         component={VideoPreviewScreen}
         options={{ headerShown: true, headerTitle: 'Choose Quality', ...headerOptions }}
       />
-
       <HomeStack.Screen
         name="DownloadProgress"
         component={DownloadProgressScreen}
@@ -134,25 +159,26 @@ function SettingsStackNavigator() {
   return (
     <SettingsStack.Navigator screenOptions={{ headerShown: false }}>
       <SettingsStack.Screen name="SettingsMain" component={SettingsScreen} />
-
+      <SettingsStack.Screen
+        name="GeneralSettings"
+        component={GeneralSettingsScreen}
+        options={{ headerShown: true, headerTitle: 'General Settings', ...headerOptions }}
+      />
       <SettingsStack.Screen
         name="PrivacyPolicy"
         component={PrivacyPolicyScreen}
         options={{ headerShown: true, headerTitle: 'Privacy Policy', ...headerOptions }}
       />
-
       <SettingsStack.Screen
         name="TermsOfService"
         component={TermsOfServiceScreen}
         options={{ headerShown: true, headerTitle: 'Terms of Service', ...headerOptions }}
       />
-
       <SettingsStack.Screen
         name="CopyrightInfo"
         component={CopyrightInfoScreen}
         options={{ headerShown: true, headerTitle: 'Copyright Information', ...headerOptions }}
       />
-
       <SettingsStack.Screen
         name="About"
         component={AboutScreen}
@@ -208,20 +234,22 @@ export function AppNavigation() {
 }
 
 const tabStyles = StyleSheet.create({
+  // Outer fills the bottom of the screen, background matches so no gap shows
   outer: {
-    paddingHorizontal: 6,
-    paddingBottom: 20,
+    paddingHorizontal: 10,
+    paddingTop: 8,
   },
+  // The pill card
   inner: {
-    height: 73,
-    borderRadius: 36,
+    height: 68,
+    borderRadius: 34,
     flexDirection: 'row',
     borderWidth: 1,
-    shadowColor: '#C50010',
+    shadowColor: '#E30613',
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 20,
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 16,
   },
   tab: {
     flex: 1,
@@ -230,25 +258,23 @@ const tabStyles = StyleSheet.create({
     gap: 2,
   },
   label: {
-    fontSize: 13,
+    fontSize: 11,
     includeFontPadding: false,
-    lineHeight: 16,
+    lineHeight: 14,
   },
   activeBar: {
     position: 'absolute',
     bottom: 0,
-    width: 48,
-    height: 4,
+    width: 44,
+    height: 3,
     borderRadius: 2,
     backgroundColor: '#E30613',
-    // Center horizontally via transform
     left: '50%' as any,
-    transform: [{ translateX: -24 }],
+    transform: [{ translateX: -22 }],
   },
   divider: {
     width: 1,
-    height: 47,
-    backgroundColor: '#F4CCCF',
+    height: 44,
     alignSelf: 'center',
   },
 });

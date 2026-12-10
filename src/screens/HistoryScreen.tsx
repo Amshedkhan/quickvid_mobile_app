@@ -118,12 +118,15 @@ export function HistoryScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>History</Text>
-          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
-            {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
-            {activeFilter !== 'all' ? ` · ${activeChip.label}` : ''}
-          </Text>
+        <View style={styles.titleRow}>
+          <View style={styles.titleAccent} />
+          <View>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>History</Text>
+            <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+              {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
+              {activeFilter !== 'all' ? ` · ${activeChip.label}` : ''}
+            </Text>
+          </View>
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity
@@ -248,14 +251,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 10,
+    paddingTop: 18,
+    paddingBottom: 12,
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  titleAccent: { width: 4, height: 36, borderRadius: 2, backgroundColor: '#E30613' },
   headerTitle: { fontSize: 24, fontWeight: '800' },
   headerSub: { fontSize: 13, marginTop: 2 },
   headerActions: { flexDirection: 'row', gap: 8 },
   iconBtn: {
-    width: 36, height: 36, borderRadius: 10,
+    width: 38, height: 38, borderRadius: 12,
     alignItems: 'center', justifyContent: 'center', borderWidth: 1,
   },
   searchWrap: {
@@ -265,11 +270,11 @@ const styles = StyleSheet.create({
     borderRadius: 12, borderWidth: 1, gap: 8,
   },
   searchInput: { flex: 1, fontSize: 14, padding: 0 },
-  filterScroll: { flexGrow: 0 },
-  filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
+  filterScroll: { flexGrow: 0, flexShrink: 0 },
+  filterRow: { flexDirection: 'row', paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12, gap: 8, alignItems: 'center' },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1.5,
   },

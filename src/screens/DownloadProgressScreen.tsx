@@ -114,6 +114,10 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
   const socialPausedRef = useRef(false);
   const savePauseStateRef = useRef<any>(null);
   const savePausedRef = useRef(false);
+  // YouTube history entry ID — only set once user clicks "Save to Device"
+  const youtubeHistoryIdRef = useRef<string | null>(null);
+  // True once YouTube save reaches a terminal state (completed/failed/cancelled)
+  const youtubeTerminalRef = useRef(false);
 
   const [toast, setToast] = useState<{
     visible: boolean;
@@ -158,6 +162,7 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
       };
       setSaveProgress(prog);
       if (isSocial) updateProgress(historyIdRef.current, prog);
+      else if (youtubeHistoryIdRef.current) updateProgress(youtubeHistoryIdRef.current, prog);
     };
 
   // ── Social: history helpers ────────────────────────────────────
@@ -179,6 +184,12 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
 
   const updateSocialHistory = (patch: Parameters<typeof updateHistoryItem>[1]) =>
     updateHistoryItem(historyIdRef.current, patch).catch(() => {});
+
+  // YouTube history helper — no-ops silently if no entry has been written yet
+  const updateYoutubeHistory = (patch: Parameters<typeof updateHistoryItem>[1]) => {
+    if (!youtubeHistoryIdRef.current) return Promise.resolve();
+    return updateHistoryItem(youtubeHistoryIdRef.current, patch).catch(() => {});
+  };
 
   // ── Social: shared completion after any download segment ───────
   const finalizeSocialDownload = async (resultUri: string) => {
@@ -428,27 +439,21 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
     return stopPolling;
   }, [jobId, isSocial]);
 
-  // Auto-save to history when YouTube processing completes (success only)
+  // YouTube cleanup: if screen unmounts while a save is in progress (or paused),
+  // cancel the download and mark history as cancelled so History never shows a
+  // stale 'downloading' or 'paused' entry.
   useEffect(() => {
-    if (isSocial || !jobId || status !== 'completed' || historyAdded) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHistoryAdded(true);
-    addHistoryItem({
-      id: `${jobId}_${Date.now()}`,
-      jobId: jobId ?? '',
-      videoTitle: title,
-      thumbnail: thumb,
-      url: sourceUrl ?? '',
-      sourceUrl,
-      format: fileName ?? 'video',
-      fileSize,
-      fileName,
-      status: 'completed',
-      downloadedAt: new Date().toISOString(),
-      completedAt: new Date().toISOString(),
-      platform: (platform as any) ?? 'youtube',
-    }).catch(() => {});
-  }, [status, historyAdded]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (isSocial) return;
+    return () => {
+      stopPolling();
+      if (youtubeHistoryIdRef.current && !youtubeTerminalRef.current) {
+        downloadResumableRef.current?.cancelAsync().catch(() => {});
+        updateHistoryItem(youtubeHistoryIdRef.current, { status: 'cancelled' }).catch(() => {});
+        unregister(youtubeHistoryIdRef.current);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── YouTube: save-to-device ────────────────────────────────────
   const handleSaveToDevice = async () => {
@@ -470,6 +475,42 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
     const localFileName = fileName ?? `quickvid_${jobId}.mp4`;
     const localUri = `${FileSystem.cacheDirectory ?? ''}${localFileName}`;
 
+    // Write history entry NOW (file download is about to start).
+    // Status starts as 'downloading' and will be updated on every outcome.
+    // This is the only place we set historyAdded — prevents the
+    // cancel-during-processing path from creating a duplicate entry.
+    const histItemId = `${jobId}_${Date.now()}`;
+    youtubeHistoryIdRef.current = histItemId;
+    youtubeTerminalRef.current = false;
+    setHistoryAdded(true);
+    await addHistoryItem({
+      id: histItemId,
+      jobId: jobId ?? '',
+      videoTitle: title,
+      thumbnail: thumb,
+      url: sourceUrl ?? '',
+      sourceUrl,
+      format: fileName ?? 'video',
+      fileSize,
+      fileName,
+      status: 'downloading',
+      downloadedAt: new Date().toISOString(),
+      platform: (platform as any) ?? 'youtube',
+    }).catch(() => {});
+
+    // Register so DownloadCard in History/Downloads shows live Pause/Resume/Cancel
+    register({
+      historyId: histItemId,
+      jobId: jobId ?? '',
+      platform: platform ?? 'youtube',
+      videoTitle: title,
+      thumbnail: thumb,
+      phase: 'downloading',
+      onPause: handlePauseSaving,
+      onResume: handleResumeSaving,
+      onCancel: handleCancelSaving,
+    });
+
     const dr = (downloadResumableRef.current = FileSystem.createDownloadResumable(
       fileUrl,
       localUri,
@@ -484,15 +525,39 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
       if (savePausedRef.current) return;
 
       if (result?.uri) {
-        await MediaLibrary.createAssetAsync(result.uri);
+        let assetId: string | undefined;
+        try {
+          const asset = await MediaLibrary.createAssetAsync(result.uri);
+          assetId = asset.id;
+        } catch {}
+        // Delete temp file from cache after saving to media library
+        FileSystem.deleteAsync(result.uri, { idempotent: true }).catch(() => {});
+
+        youtubeTerminalRef.current = true;
+        await updateYoutubeHistory({
+          status: 'completed',
+          completedAt: new Date().toISOString(),
+          fileSize: lastBytesRef.current || fileSize,
+          downloadedBytes: lastBytesRef.current || undefined,
+          assetId,
+        });
+        unregister(histItemId);
+
         setSaved(true);
         setSaveProgress(null);
         showToast('Saved to your device!', 'success');
       } else {
+        youtubeTerminalRef.current = true;
+        await updateYoutubeHistory({ status: 'failed' });
+        unregister(histItemId);
         showToast('Failed to download file', 'error');
       }
     } catch (err) {
+      downloadResumableRef.current = null;
       if (savePausedRef.current) return;
+      youtubeTerminalRef.current = true;
+      await updateYoutubeHistory({ status: 'failed' });
+      unregister(youtubeHistoryIdRef.current ?? '');
       showToast(err instanceof Error ? err.message : 'Failed to save file', 'error');
       setSaveProgress(null);
     } finally {
@@ -503,12 +568,20 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
   // ── YouTube: pause save-to-device ──────────────────────────────
   const handlePauseSaving = async () => {
     if (!downloadResumableRef.current) return;
-    // Same race-condition fix: set flag before await
+    // Set flag BEFORE pauseAsync() — same race-condition fix as social.
+    // pauseAsync() cancels the native task, which causes downloadAsync() to
+    // resolve concurrently; the guard prevents false completion.
     savePausedRef.current = true;
     try {
       const state = await downloadResumableRef.current.pauseAsync();
       savePauseStateRef.current = state;
       downloadResumableRef.current = null;
+      await updateYoutubeHistory({
+        status: 'paused',
+        downloadedBytes: lastBytesRef.current || undefined,
+        totalBytes: saveProgress?.totalBytes || undefined,
+      });
+      updatePhase(youtubeHistoryIdRef.current ?? '', 'paused');
       setSavePaused(true);
     } catch {
       savePausedRef.current = false;
@@ -527,6 +600,9 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
     lastBytesRef.current = saveProgress?.bytesWritten ?? 0;
     lastTimeRef.current = Date.now();
 
+    await updateYoutubeHistory({ status: 'downloading' });
+    updatePhase(youtubeHistoryIdRef.current ?? '', 'downloading');
+
     const dr = FileSystem.createDownloadResumable(
       state.url,
       state.fileUri,
@@ -543,15 +619,38 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
       if (savePausedRef.current) return;
 
       if (result?.uri) {
-        await MediaLibrary.createAssetAsync(result.uri);
+        let assetId: string | undefined;
+        try {
+          const asset = await MediaLibrary.createAssetAsync(result.uri);
+          assetId = asset.id;
+        } catch {}
+        FileSystem.deleteAsync(result.uri, { idempotent: true }).catch(() => {});
+
+        youtubeTerminalRef.current = true;
+        await updateYoutubeHistory({
+          status: 'completed',
+          completedAt: new Date().toISOString(),
+          fileSize: lastBytesRef.current || undefined,
+          downloadedBytes: lastBytesRef.current || undefined,
+          assetId,
+        });
+        unregister(youtubeHistoryIdRef.current ?? '');
+
         setSaved(true);
         setSaveProgress(null);
         showToast('Saved to your device!', 'success');
       } else {
+        youtubeTerminalRef.current = true;
+        await updateYoutubeHistory({ status: 'failed' });
+        unregister(youtubeHistoryIdRef.current ?? '');
         showToast('Failed to download file', 'error');
       }
     } catch (err) {
+      downloadResumableRef.current = null;
       if (savePausedRef.current) return;
+      youtubeTerminalRef.current = true;
+      await updateYoutubeHistory({ status: 'failed' });
+      unregister(youtubeHistoryIdRef.current ?? '');
       showToast(err instanceof Error ? err.message : 'Failed to save file', 'error');
       setSaveProgress(null);
     } finally {
@@ -561,15 +660,29 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
 
   // ── YouTube: cancel save-to-device ─────────────────────────────
   const handleCancelSaving = async () => {
-    savePausedRef.current = false;
+    // Set guard BEFORE cancelAsync so the downloadAsync() callback in
+    // handleSaveToDevice / handleResumeSaving sees the flag and returns early,
+    // preventing any false 'completed' status update.
+    savePausedRef.current = true;
     if (downloadResumableRef.current) {
       try { await downloadResumableRef.current.cancelAsync(); } catch {}
       downloadResumableRef.current = null;
     }
+
+    youtubeTerminalRef.current = true;
+    await updateYoutubeHistory({ status: 'cancelled' });
+    unregister(youtubeHistoryIdRef.current ?? '');
+
+    // Clean up partial file from cache
+    const paused = savePauseStateRef.current;
+    const localFileName = fileName ?? `quickvid_${jobId}.mp4`;
+    const fileUri = paused?.fileUri ?? `${FileSystem.cacheDirectory ?? ''}${localFileName}`;
+    FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => {});
+
+    savePauseStateRef.current = null;
     setSaving(false);
     setSavePaused(false);
     setSaveProgress(null);
-    savePauseStateRef.current = null;
     showToast('Download cancelled', 'info');
   };
 
@@ -789,7 +902,24 @@ export function DownloadProgressScreen({ navigation, route }: Props) {
               />
               <Button
                 title="Cancel"
-                onPress={() => { stopPolling(); navigation.goBack(); }}
+                onPress={async () => {
+                  stopPolling();
+                  if (jobId && !historyAdded) {
+                    await addHistoryItem({
+                      id: `${jobId}_cancelled_${Date.now()}`,
+                      jobId: jobId ?? '',
+                      videoTitle: title,
+                      thumbnail: thumb,
+                      url: sourceUrl ?? '',
+                      sourceUrl,
+                      format: fileName ?? 'video',
+                      status: 'cancelled',
+                      downloadedAt: new Date().toISOString(),
+                      platform: (platform as any) ?? 'youtube',
+                    }).catch(() => {});
+                  }
+                  navigation.goBack();
+                }}
                 variant="outline"
                 fullWidth
                 size="sm"

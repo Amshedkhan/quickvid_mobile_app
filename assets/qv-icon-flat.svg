@@ -1,0 +1,28 @@
+<!--
+  QuickVid Launcher Icon — COMPOSITE FLAT
+  Used for ic_launcher.png (legacy non-adaptive, Android < 8.0) and
+  for the Play Store high-res icon.
+  No rounded corners here; each launcher / store applies its own mask.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg"
+      cx="36%" cy="32%" r="82%"
+      gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#FF4848"/>
+      <stop offset="42%"  stop-color="#E30613"/>
+      <stop offset="100%" stop-color="#720009"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background gradient -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- Perfectly centred play triangle — same coordinates as foreground layer -->
+  <path d="M 363 220 L 363 804 L 810 512 Z"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        stroke-width="30"
+        stroke-linejoin="round"
+        stroke-linecap="round"/>
+</svg>

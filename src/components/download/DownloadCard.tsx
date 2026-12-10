@@ -178,11 +178,41 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
           </View>
         </View>
 
-        {/* Three-dot menu */}
+        {/* Menu / trash button */}
         {onRemove ? (
-          <TouchableOpacity onPress={handleMenuPress} style={styles.menuBtn} hitSlop={8}>
-            <Ionicons name="ellipsis-vertical" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
+          isActive ? (
+            <TouchableOpacity onPress={handleMenuPress} style={styles.menuBtn} hitSlop={8}>
+              <Ionicons name="ellipsis-vertical" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => {
+                if (item.assetId) {
+                  Alert.alert('Remove Download', 'What would you like to do?', [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Remove from History', onPress: () => onRemove(item.id) },
+                    {
+                      text: 'Delete from Device',
+                      style: 'destructive',
+                      onPress: async () => {
+                        try { await MediaLibrary.deleteAssetsAsync([item.assetId!]); } catch {}
+                        onRemove(item.id);
+                      },
+                    },
+                  ]);
+                } else {
+                  Alert.alert('Remove', 'Remove this entry from history?', [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Remove', style: 'destructive', onPress: () => onRemove(item.id) },
+                  ]);
+                }
+              }}
+              style={styles.menuBtn}
+              hitSlop={8}
+            >
+              <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )
         ) : null}
       </View>
     </View>

@@ -1,0 +1,41 @@
+<!--
+  QuickVid Launcher Icon — FOREGROUND LAYER
+  Used as adaptive icon foreground (108dp × 108dp, transparent background).
+
+  SAFE-ZONE MATH (Android adaptive icon spec)
+  ───────────────────────────────────────────
+  Total foreground canvas : 108 dp
+  Guaranteed safe zone    : 72 dp circle inscribed in centre
+  In this 1024 px viewport:
+    Safe zone radius = 1024 × (72/108) / 2 = 341 px
+    Safe zone bounding box: (171, 171) → (853, 853)
+    Safe zone circle: centre (512,512), r = 341 px
+
+  PLAY TRIANGLE — perfectly centred, fills ≈ 65 % of safe-zone diameter
+  ───────────────────────────────────────────────────────────────────────
+  Vertices chosen so the centroid lands exactly on (512, 512):
+    A = (363, 220)   top-left
+    B = (363, 804)   bottom-left
+    C = (810, 512)   right tip
+
+  Centroid = ((363+363+810)/3, (220+804+512)/3) = (512, 512) ✓
+
+  Distance from centre for each vertex (must be < 341 for circle safe zone):
+    A : √((363-512)²+(220-512)²) = √(22201+85264) = √107465 ≈ 328 ✓
+    B : same as A ≈ 328 ✓
+    C : 810-512 = 298 ✓
+
+  stroke-width="30" stroke-linejoin="round" rounds the triangle corners,
+  giving the modern, polished look of professional play-button icons.
+  The stroke uses the same white fill so it blends seamlessly.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+
+  <path d="M 363 220 L 363 804 L 810 512 Z"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        stroke-width="30"
+        stroke-linejoin="round"
+        stroke-linecap="round"/>
+
+</svg>

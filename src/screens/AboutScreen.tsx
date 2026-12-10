@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
 import { useAppVersion } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
+import { QuickVidLogo } from '../components/common/QuickVidLogo';
 
 export function AboutScreen() {
   const { colors } = useTheme();
@@ -20,9 +21,7 @@ export function AboutScreen() {
       >
         {/* Logo + branding */}
         <View style={styles.brandSection}>
-          <View style={[styles.logoBox, { backgroundColor: `${COLORS.primary}18` }]}>
-            <Text style={[styles.logoIcon, { color: COLORS.primary }]}>▶</Text>
-          </View>
+          <QuickVidLogo size={80} />
           <Text style={[styles.appName, { color: colors.text }]}>QuickVid</Text>
           <Text style={[styles.tagline, { color: colors.textSecondary }]}>Fast Video Downloader</Text>
           <View style={[styles.versionBadge, { backgroundColor: colors.inputBackground }]}>
@@ -114,15 +113,6 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 48, gap: 16 },
 
   brandSection: { alignItems: 'center', paddingVertical: 16, gap: 8 },
-  logoBox: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  logoIcon: { fontSize: 36, fontWeight: '900' },
   appName: { fontSize: 26, fontWeight: '800', letterSpacing: 0.3 },
   tagline: { fontSize: 14 },
   versionBadge: {

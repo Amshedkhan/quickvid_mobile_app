@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Rich red radial gradient — bright top-left, deep dark bottom-right -->
+    <radialGradient id="bg" cx="30%" cy="26%" r="88%" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#FF5252"/>
+      <stop offset="42%"  stop-color="#E30613"/>
+      <stop offset="100%" stop-color="#6B0008"/>
+    </radialGradient>
+    <!-- Edge vignette for depth -->
+    <radialGradient id="vig" cx="50%" cy="50%" r="68%" gradientUnits="objectBoundingBox">
+      <stop offset="0.45" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1"    stop-color="#1A0000" stop-opacity="0.40"/>
+    </radialGradient>
+    <!-- White-to-warm gradient on symbols -->
+    <linearGradient id="sym" x1="0.1" y1="0" x2="0.5" y2="1">
+      <stop offset="0%"   stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFDADA"/>
+    </linearGradient>
+    <!-- Drop shadow for symbol depth -->
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#180000" flood-opacity="0.60"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#vig)"/>
+
+  <!-- Subtle top-left sheen -->
+  <ellipse cx="295" cy="240" rx="300" ry="200" fill="#FF7070" opacity="0.18"/>
+
+  <!--
+    ═══════════════════════════════════════════════════
+    Safe content zone: 165 → 859  (keeping 165 px from every edge)
+    Centre: 512, 512
+    ═══════════════════════════════════════════════════
+
+    PLAY TRIANGLE  (left-centre, bold)
+      (175, 190)  top-left
+      (175, 820)  bottom-left
+      (560, 505)  right tip
+    Height 630 px · Width 385 px
+  -->
+  <path d="M 175 190 L 175 820 L 560 505 Z"
+        fill="url(#sym)" filter="url(#sh)"/>
+
+  <!--
+    DOWNLOAD SYMBOL  (right side, centre-X ≈ 720)
+    All elements stay within x 620–820, y 328–740
+  -->
+
+  <!-- Stem: thick rounded rectangle -->
+  <rect x="680" y="328" width="80" height="215" rx="40"
+        fill="url(#sym)" filter="url(#sh)"/>
+
+  <!-- Arrow head: solid filled downward chevron -->
+  <!-- Points: left(626,552)  tip(720,665)  right(814,552) -->
+  <path d="M 626 552 L 720 665 L 814 552 Z"
+        fill="url(#sym)" filter="url(#sh)"/>
+
+  <!-- Base line: bold rounded rectangle -->
+  <rect x="616" y="680" width="208" height="68" rx="34"
+        fill="url(#sym)" filter="url(#sh)"/>
+</svg>
