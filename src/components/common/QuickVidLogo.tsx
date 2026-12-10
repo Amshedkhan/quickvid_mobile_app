@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Image } from 'react-native';
 
-const LOGO = require('../../../assets/quickvid-logo.png');
+const LOGO = require('../../../assets/quickvid-logo.webp');
 
 interface Props {
   size?: number;

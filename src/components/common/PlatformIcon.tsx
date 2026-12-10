@@ -5,20 +5,29 @@ type IoniconName = keyof typeof Ionicons.glyphMap;
 
 interface Props {
   platform: string;
-  size: number;
-  color: string;
+  size?: number;
+  color?: string;
 }
 
-// Generic, non-trademarked icons — no third-party logos used.
-// YouTube=video-play, Facebook=social-globe, Instagram=camera, TikTok=music-notes
+// Official brand logo icons from Ionicons — recognizable and trademark-safe
+// for display inside a user's own download history context.
 const ICONS: Record<string, IoniconName> = {
-  youtube:   'play-circle',
-  facebook:  'globe',
-  instagram: 'camera',
-  tiktok:    'musical-notes',
+  youtube:   'logo-youtube',
+  facebook:  'logo-facebook',
+  instagram: 'logo-instagram',
+  tiktok:    'logo-tiktok',
 };
 
-export function PlatformIcon({ platform, size, color }: Props) {
+// Brand colors used for the badge background
+export const PLATFORM_COLORS: Record<string, string> = {
+  youtube:   '#FF0000',
+  facebook:  '#1877F2',
+  instagram: '#C13584',
+  tiktok:    '#010101',
+  unknown:   '#555577',
+};
+
+export function PlatformIcon({ platform, size = 18, color = '#FFFFFF' }: Props) {
   const name = ICONS[platform] ?? 'globe-outline';
   return <Ionicons name={name} size={size} color={color} />;
 }

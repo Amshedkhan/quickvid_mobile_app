@@ -14,6 +14,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { COLORS } from '../../constants/colors';
 import { formatFileSize, formatDuration, formatDate, truncate } from '../../utils/formatters';
 import { useActiveDownload } from '../../context/ActiveDownloadContext';
+import { PlatformIcon, PLATFORM_COLORS } from '../common/PlatformIcon';
 
 interface DownloadCardProps {
   item: HistoryItem;
@@ -137,6 +138,12 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
               <Ionicons name="play" size={10} color="#fff" style={{ marginLeft: 1 }} />
             </View>
           </View>
+          {/* Platform badge */}
+          {item.platform ? (
+            <View style={[styles.platformBadge, { backgroundColor: PLATFORM_COLORS[item.platform] ?? PLATFORM_COLORS.unknown }]}>
+              <PlatformIcon platform={item.platform} size={11} color="#fff" />
+            </View>
+          ) : null}
         </View>
 
         {/* Info */}
@@ -270,4 +277,15 @@ const styles = StyleSheet.create({
   dateText: { fontSize: 12, textDecorationLine: 'underline' },
 
   menuBtn: { padding: 4 },
+
+  platformBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
