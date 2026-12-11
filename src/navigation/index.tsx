@@ -33,7 +33,7 @@ const HomeStack     = createNativeStackNavigator<HomeStackParamList>();
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 const Tab           = createBottomTabNavigator<BottomTabParamList>();
 
-const BRAND = '#E30613';
+const BRAND = COLORS.primary;
 
 // Screens nested inside tab stacks that should hide the bottom tab bar
 const HIDE_TAB_BAR_ROUTES = new Set([
@@ -282,7 +282,7 @@ const tabStyles = StyleSheet.create({
     width: 44,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#E30613',
+    backgroundColor: COLORS.primary,
     left: '50%' as any,
     transform: [{ translateX: -22 }],
   },

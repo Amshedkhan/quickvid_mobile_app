@@ -135,7 +135,7 @@ function SettingRow({
 }) {
   const content = (
     <View style={rowStyles.row}>
-      <View style={rowStyles.iconCircle}>
+      <View style={[rowStyles.iconCircle, { backgroundColor: colors.brandContainer }]}>
         <Ionicons name={icon} size={18} color={COLORS.primary} />
       </View>
       <View style={rowStyles.textWrap}>
@@ -231,7 +231,6 @@ const rowStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FDECEA',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

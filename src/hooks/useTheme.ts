@@ -11,7 +11,7 @@ export function useTheme() {
     themeMode,
     setThemeMode,
     colors,
-    primary: COLORS.primary,
+    primary: isDark ? COLORS.secondary : COLORS.primary,
     secondary: COLORS.secondary,
     success: COLORS.success,
     warning: COLORS.warning,

@@ -53,7 +53,7 @@ export function AboutScreen() {
             { icon: 'shield-checkmark-outline' as const, label: 'No ads, no tracking' },
           ].map(({ icon, label }) => (
             <View key={label} style={styles.featureRow}>
-              <View style={[styles.featureIcon, { backgroundColor: `${COLORS.primary}15` }]}>
+              <View style={[styles.featureIcon, { backgroundColor: colors.brandContainer }]}>
                 <Ionicons name={icon} size={15} color={COLORS.primary} />
               </View>
               <Text style={[styles.featureLabel, { color: colors.text }]}>{label}</Text>

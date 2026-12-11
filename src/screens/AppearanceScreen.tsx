@@ -38,12 +38,12 @@ export function AppearanceScreen() {
                 >
                   <View style={[
                     styles.iconCircle,
-                    { backgroundColor: isSelected ? COLORS.primary : (colors.inputBackground) },
+                    { backgroundColor: isSelected ? colors.brandContainer : colors.inputBackground },
                   ]}>
                     <Ionicons
                       name={opt.icon}
                       size={18}
-                      color={isSelected ? '#fff' : colors.textMuted}
+                      color={isSelected ? COLORS.primary : colors.textMuted}
                     />
                   </View>
                   <View style={styles.textWrap}>
