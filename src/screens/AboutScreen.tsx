@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { useTheme } from '../hooks/useTheme';
 import { useAppVersion } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
@@ -26,7 +27,7 @@ export function AboutScreen() {
           <Text style={[styles.tagline, { color: colors.textSecondary }]}>Fast Video Downloader</Text>
           <View style={[styles.versionBadge, { backgroundColor: colors.inputBackground }]}>
             <Text style={[styles.versionText, { color: colors.textMuted }]}>
-              v{version?.app ?? '1.0.0'}
+              v{Constants.expoConfig?.version ?? '1.0.0'}
             </Text>
           </View>
         </View>
@@ -44,8 +45,8 @@ export function AboutScreen() {
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Features</Text>
           {[
-            { icon: 'flash-outline' as const,         label: 'Fast download processing' },
-            { icon: 'options-outline' as const,       label: 'Multiple quality options' },
+            { icon: 'download-outline' as const,       label: 'Fast download processing' },
+            { icon: 'settings-outline' as const,      label: 'Multiple quality options' },
             { icon: 'phone-portrait-outline' as const, label: 'Saves directly to your device' },
             { icon: 'moon-outline' as const,          label: 'Light and dark themes' },
             { icon: 'time-outline' as const,          label: 'Download history' },
@@ -97,7 +98,7 @@ export function AboutScreen() {
         {/* Build info */}
         <View style={styles.buildInfo}>
           <Text style={[styles.buildText, { color: colors.textMuted }]}>
-            App v{version?.app ?? '1.0.0'} · API v{version?.api ?? '—'}
+            App v{Constants.expoConfig?.version ?? '1.0.0'} · API v{version?.api ?? '—'}
           </Text>
           <Text style={[styles.buildText, { color: colors.textMuted }]}>
             © {new Date().getFullYear()} QuickVid. All rights reserved.

@@ -12,7 +12,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { HistoryItem } from '../../services/historyService';
 import { useTheme } from '../../hooks/useTheme';
 import { COLORS } from '../../constants/colors';
-import { formatFileSize, formatDuration, formatDate, truncate } from '../../utils/formatters';
+import { formatFileSize, formatDuration, formatRelativeDate, truncate } from '../../utils/formatters';
 import { useActiveDownload } from '../../context/ActiveDownloadContext';
 import { PlatformIcon, PLATFORM_COLORS } from '../common/PlatformIcon';
 
@@ -96,9 +96,9 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
     : isFailed
     ? 'close-circle'
     : isCancelled
-    ? 'ban-outline'
+    ? 'close-circle-outline'
     : isPaused
-    ? 'pause-circle'
+    ? 'time-outline'
     : 'cloud-download';
 
   const statusLabel = isCompleted
@@ -118,7 +118,7 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
   else if (item.duration) metaParts.push(formatDuration(item.duration));
   const metaLine = metaParts.join(' · ');
 
-  const dateStr = formatDate(item.downloadedAt);
+  const dateStr = formatRelativeDate(item.downloadedAt);
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: isDark ? colors.border : '#ECEAF0', shadowColor: isDark ? 'transparent' : '#000' }]}>
@@ -157,22 +157,29 @@ export function DownloadCard({ item, onRemove }: DownloadCardProps) {
           ) : null}
 
           {/* Progress bar for active */}
-          {isActive && totalBytes > 0 ? (
+          {isActive ? (
             <View style={[styles.progressTrack, { backgroundColor: colors.inputBackground }]}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { backgroundColor: isPaused ? COLORS.warning : COLORS.primary, width: `${pct}%` },
-                ]}
-              />
+              {totalBytes > 0 ? (
+                <View
+                  style={[
+                    styles.progressFill,
+                    { backgroundColor: isPaused ? COLORS.warning : COLORS.primary, width: `${pct}%` },
+                  ]}
+                />
+              ) : (
+                // Indeterminate fill at ~40% width to signal pending size
+                <View style={[styles.progressFill, { backgroundColor: COLORS.primary, width: '40%', opacity: 0.5 }]} />
+              )}
             </View>
           ) : null}
 
-          {/* Speed for active */}
-          {isActive && liveProgress && liveProgress.speedBps > 0 ? (
+          {/* Speed / bytes for active */}
+          {isActive ? (
             <Text style={[styles.meta, { color: colors.textMuted }]}>
-              {formatFileSize(bytesWritten)}{totalBytes > 0 ? ` / ${formatFileSize(totalBytes)}` : ''}
-              {' · '}{formatSpeed(liveProgress.speedBps)}
+              {totalBytes > 0
+                ? `${pct}% · ${formatFileSize(bytesWritten)} / ${formatFileSize(totalBytes)}`
+                : formatFileSize(bytesWritten) || 'Starting…'}
+              {liveProgress && liveProgress.speedBps > 0 ? ` · ${formatSpeed(liveProgress.speedBps)}` : ''}
             </Text>
           ) : null}
 

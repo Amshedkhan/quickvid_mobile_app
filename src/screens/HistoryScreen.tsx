@@ -135,9 +135,10 @@ export function HistoryScreen() {
             hitSlop={4}
           >
             <Ionicons
-              name={sortOrder === 'newest' ? 'arrow-down-outline' : 'arrow-up-outline'}
+              name="arrow-down"
               size={18}
               color={colors.text}
+              style={sortOrder === 'oldest' ? { transform: [{ scaleY: -1 }] } : undefined}
             />
           </TouchableOpacity>
           {items.length > 0 ? (

@@ -63,7 +63,12 @@ export function DownloadsScreen() {
           hitSlop={4}
           accessibilityLabel="Sort downloads"
         >
-          <Ionicons name={sortOrder === 'newest' ? 'arrow-down-outline' : 'arrow-up-outline'} size={18} color={colors.text} />
+          <Ionicons
+            name="arrow-down"
+            size={18}
+            color={colors.text}
+            style={sortOrder === 'oldest' ? { transform: [{ scaleY: -1 }] } : undefined}
+          />
         </TouchableOpacity>
       </View>
 
@@ -89,7 +94,7 @@ export function DownloadsScreen() {
 
       {isEmpty ? (
         <EmptyState
-          icon={search ? 'search-outline' : 'archive-outline'}
+          icon={search ? 'search-outline' : 'cloud-download-outline'}
           title={search ? 'No results found' : 'No downloads yet'}
           description={search ? `No downloads match "${search}"` : 'Successfully downloaded files will appear here.'}
         />

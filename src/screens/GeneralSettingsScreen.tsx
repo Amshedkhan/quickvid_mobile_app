@@ -93,9 +93,11 @@ export function GeneralSettingsScreen({ navigation }: Props) {
                   <Text style={[styles.optionLabel, { color: colors.text }]}>{opt.label}</Text>
                   <Text style={[styles.optionDesc, { color: colors.textMuted }]}>{opt.desc}</Text>
                 </View>
-                {quality === opt.value && (
-                  <Ionicons name="checkmark-circle" size={22} color={COLORS.primary} />
-                )}
+                <Ionicons
+                  name={quality === opt.value ? 'checkmark-circle' : 'radio-button-off'}
+                  size={22}
+                  color={quality === opt.value ? COLORS.primary : colors.textMuted}
+                />
               </TouchableOpacity>
             </React.Fragment>
           ))}
@@ -123,7 +125,7 @@ export function GeneralSettingsScreen({ navigation }: Props) {
         <View style={[styles.card, { backgroundColor: colors.card }]}>
           <TouchableOpacity style={styles.optionRow} onPress={handleClearCache} activeOpacity={0.7}>
             <View style={styles.iconCircle}>
-              <Ionicons name="trash-outline" size={18} color="#fff" />
+              <Ionicons name="trash-outline" size={18} color={COLORS.primary} />
             </View>
             <View style={styles.optionText}>
               <Text style={[styles.optionLabel, { color: colors.text }]}>Clear Cache</Text>
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
   optionDesc: { fontSize: 12, marginTop: 1 },
   switchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
   switchText: { flex: 1 },
-  iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FDECEA', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   notice: { borderRadius: 10, padding: 12, borderWidth: 1, flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 8 },
   noticeText: { flex: 1, fontSize: 12, lineHeight: 17 },
 });

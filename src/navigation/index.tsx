@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,13 @@ const Tab           = createBottomTabNavigator<BottomTabParamList>();
 
 const BRAND = '#E30613';
 
+// Screens nested inside tab stacks that should hide the bottom tab bar
+const HIDE_TAB_BAR_ROUTES = new Set([
+  'VideoPreview', 'DownloadProgress',
+  'GeneralSettings', 'Appearance', 'PrivacyPolicy',
+  'TermsOfService', 'CopyrightInfo', 'About',
+]);
+
 const TAB_CONFIG: Record<string, {
   label: string;
   active: keyof typeof Ionicons.glyphMap;
@@ -49,6 +56,11 @@ const TAB_CONFIG: Record<string, {
 function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+
+  // Hide tab bar when a nested detail screen is focused (e.g. VideoPreview, Appearance, etc.)
+  const focusedTabRoute = state.routes[state.index];
+  const focusedNestedName = getFocusedRouteNameFromRoute(focusedTabRoute);
+  if (focusedNestedName && HIDE_TAB_BAR_ROUTES.has(focusedNestedName)) return null;
 
   // Bottom padding: safe-area inset on phones with home indicator, 8px minimum
   const bottomPad = Math.max(insets.bottom, 8);
@@ -68,7 +80,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           tabStyles.inner,
           {
             backgroundColor: isDark ? colors.card : '#FFFFFF',
-            borderColor: isDark ? colors.border : '#F0E6E8',
+            borderColor: colors.border,
           },
         ]}
       >
@@ -89,30 +101,26 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           const onLongPress = () => navigation.emit({ type: 'tabLongPress', target: route.key });
 
           return (
-            <React.Fragment key={route.key}>
-              {index > 0 && (
-                <View style={[tabStyles.divider, { backgroundColor: isDark ? colors.border : '#F4CCCF' }]} />
-              )}
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityState={isFocused ? { selected: true } : {}}
-                accessibilityLabel={options.tabBarAccessibilityLabel}
-                onPress={onPress}
-                onLongPress={onLongPress}
-                style={tabStyles.tab}
-                activeOpacity={0.7}
-              >
-                <Ionicons
-                  name={isFocused ? config.active : config.inactive}
-                  size={24}
-                  color={color}
-                />
-                <Text style={[tabStyles.label, { color, fontWeight: isFocused ? '700' : '500' }]}>
-                  {config.label}
-                </Text>
-                {isFocused && <View style={tabStyles.activeBar} />}
-              </TouchableOpacity>
-            </React.Fragment>
+            <TouchableOpacity
+              key={route.key}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={tabStyles.tab}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name={isFocused ? config.active : config.inactive}
+                size={24}
+                color={color}
+              />
+              <Text style={[tabStyles.label, { color, fontWeight: isFocused ? '700' : '500' }]}>
+                {config.label}
+              </Text>
+              {isFocused && <View style={tabStyles.activeBar} />}
+            </TouchableOpacity>
           );
         })}
       </View>
@@ -251,11 +259,11 @@ const tabStyles = StyleSheet.create({
     borderRadius: 34,
     flexDirection: 'row',
     borderWidth: 1,
-    shadowColor: '#E30613',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 16,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 6,
   },
   tab: {
     flex: 1,
@@ -277,10 +285,5 @@ const tabStyles = StyleSheet.create({
     backgroundColor: '#E30613',
     left: '50%' as any,
     transform: [{ translateX: -22 }],
-  },
-  divider: {
-    width: 1,
-    height: 44,
-    alignSelf: 'center',
   },
 });

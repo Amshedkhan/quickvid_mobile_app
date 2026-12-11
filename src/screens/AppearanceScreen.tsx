@@ -21,13 +21,8 @@ export function AppearanceScreen() {
   const { colors, themeMode, setThemeMode } = useTheme();
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['bottom']}>
       <View style={styles.content}>
-        <View style={styles.pageTitleRow}>
-          <View style={styles.titleAccent} />
-          <Text style={[styles.pageTitle, { color: colors.text }]}>Appearance</Text>
-        </View>
-
         <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>THEME</Text>
 
         <View style={[styles.card, { backgroundColor: colors.card }]}>
@@ -82,10 +77,6 @@ export function AppearanceScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 16, gap: 12 },
-
-  pageTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  titleAccent: { width: 4, height: 32, borderRadius: 2, backgroundColor: '#E30613' },
-  pageTitle: { fontSize: 24, fontWeight: '800' },
 
   sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginLeft: 4, marginTop: 4 },
 

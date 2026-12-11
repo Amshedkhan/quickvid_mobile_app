@@ -19,7 +19,7 @@ function isBest(format: VideoFormat) {
 function getFormatIcon(format: VideoFormat): keyof typeof Ionicons.glyphMap {
   if (isBest(format)) return 'star';
   const ext = format.ext ?? '';
-  if (ext === 'mp3' || ext === 'm4a' || format.quality === 'mp3') return 'musical-notes-outline';
+  if (ext === 'mp3' || ext === 'm4a' || format.quality === 'mp3') return 'play-circle-outline';
   return 'videocam-outline';
 }
 
@@ -74,7 +74,7 @@ function getFormatMeta(format: VideoFormat): string | null {
 export function FormatCard({ format, selected, onSelect }: FormatCardProps) {
   const { colors, isDark } = useTheme();
   const best = isBest(format);
-  const accentColor = best ? '#F59E0B' : COLORS.primary;
+  const accentColor = COLORS.primary;
 
   return (
     <TouchableOpacity
@@ -95,7 +95,7 @@ export function FormatCard({ format, selected, onSelect }: FormatCardProps) {
         <Ionicons
           name={getFormatIcon(format)}
           size={18}
-          color={selected ? '#fff' : best ? '#F59E0B' : colors.textSecondary}
+          color={selected ? '#fff' : colors.textSecondary}
         />
       </View>
       <View style={styles.info}>

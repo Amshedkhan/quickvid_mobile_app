@@ -21,7 +21,7 @@ export function VideoInfoCard({ info }: VideoInfoCardProps) {
         <Text style={[styles.title, { color: colors.text }]}>{info.title}</Text>
         <View style={styles.meta}>
           <MetaItem icon="person-outline" text={info.uploader} color={colors.textSecondary} />
-          {info.view_count != null ? (
+          {info.view_count != null && info.view_count > 0 ? (
             <MetaItem
               icon="eye-outline"
               text={`${formatViewCount(info.view_count)} views`}

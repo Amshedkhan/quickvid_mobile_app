@@ -208,7 +208,13 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                 </TouchableOpacity>
               )}
               <View style={[styles.inputDivider, { backgroundColor: isDark ? colors.border : '#E0DAEC' }]} />
-              <TouchableOpacity onPress={handlePaste} style={styles.copyBtn} hitSlop={4}>
+              <TouchableOpacity
+                onPress={handlePaste}
+                style={styles.copyBtn}
+                hitSlop={4}
+                accessibilityLabel="Paste video link"
+                accessibilityRole="button"
+              >
                 <Ionicons name="copy-outline" size={20} color={isDark ? colors.textMuted : '#6B7280'} />
               </TouchableOpacity>
             </View>
@@ -380,6 +386,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     height: 200,
     position: 'relative',
+    overflow: 'hidden',
   },
 
   // Diamond confetti
@@ -406,13 +413,13 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 14,
     top: 32,
-    left: '50%' as any,
-    transform: [{ translateX: 10 }],
+    alignSelf: 'center',
   },
   clapImg: {
     width: 220,
     height: 170,
     zIndex: 1,
+    maxWidth: '90%',
   },
   downloadBadge: {
     position: 'absolute',

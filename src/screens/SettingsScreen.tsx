@@ -10,8 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Constants from 'expo-constants';
 import { useTheme } from '../hooks/useTheme';
-import { useAppVersion } from '../hooks/useAppConfig';
 import { COLORS } from '../constants/colors';
 import { QuickVidLogo } from '../components/common/QuickVidLogo';
 import { SettingsStackParamList } from '../navigation/types';
@@ -20,11 +20,11 @@ type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsMain'>;
 
 export function SettingsScreen({ navigation }: Props) {
   const { colors, themeMode } = useTheme();
-  const { version, loading: versionLoading } = useAppVersion();
 
   const openUrl = (url: string) => Linking.openURL(url).catch(() => {});
 
-  const appVersion = versionLoading ? '1.0.0' : (version?.app ?? '1.0.0');
+  const appVersion = Constants.expoConfig?.version ?? '1.0.0';
+  const buildNumber = Constants.expoConfig?.android?.versionCode;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
@@ -38,7 +38,9 @@ export function SettingsScreen({ navigation }: Props) {
         <View style={[styles.brandCard, { backgroundColor: colors.card }]}>
           <QuickVidLogo size={56} />
           <Text style={[styles.brandName, { color: colors.text }]}>QuickVid</Text>
-          <Text style={[styles.brandVersion, { color: colors.textMuted }]}>Version {appVersion}</Text>
+          <Text style={[styles.brandVersion, { color: colors.textMuted }]}>
+            Version {appVersion}{buildNumber ? ` (${buildNumber})` : ''}
+          </Text>
         </View>
 
         {/* ── Settings rows ─────────────────────────────────────── */}
@@ -62,7 +64,7 @@ export function SettingsScreen({ navigation }: Props) {
           <SettingRow
             icon="shield-checkmark-outline"
             label="Privacy Policy"
-            subtitle="Your data is safe with us"
+            subtitle="How we handle your data"
             colors={colors}
             onPress={() => navigation.navigate('PrivacyPolicy')}
           />
@@ -88,7 +90,11 @@ export function SettingsScreen({ navigation }: Props) {
         <TouchableOpacity
           style={[styles.ratingCard, { backgroundColor: colors.card }]}
           activeOpacity={0.8}
-          onPress={() => openUrl('https://quickvid.info')}
+          onPress={() => {
+            Linking.openURL('market://details?id=com.quickvid.app').catch(() =>
+              openUrl('https://play.google.com/store/apps/details?id=com.quickvid.app')
+            );
+          }}
         >
           <Ionicons name="star" size={32} color="#FBBF24" />
           <View style={styles.ratingText}>
@@ -130,7 +136,7 @@ function SettingRow({
   const content = (
     <View style={rowStyles.row}>
       <View style={rowStyles.iconCircle}>
-        <Ionicons name={icon} size={18} color="#fff" />
+        <Ionicons name={icon} size={18} color={COLORS.primary} />
       </View>
       <View style={rowStyles.textWrap}>
         <Text style={[rowStyles.label, { color: colors.text }]}>{label}</Text>
@@ -225,7 +231,7 @@ const rowStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: COLORS.primary,
+    backgroundColor: '#FDECEA',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
