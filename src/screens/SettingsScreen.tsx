@@ -19,7 +19,7 @@ import { SettingsStackParamList } from '../navigation/types';
 type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsMain'>;
 
 export function SettingsScreen({ navigation }: Props) {
-  const { colors, themeMode, setThemeMode } = useTheme();
+  const { colors, themeMode } = useTheme();
   const { version, loading: versionLoading } = useAppVersion();
 
   const openUrl = (url: string) => Linking.openURL(url).catch(() => {});
@@ -54,11 +54,9 @@ export function SettingsScreen({ navigation }: Props) {
           <SettingRow
             icon="sunny-outline"
             label="Appearance"
-            subtitle={`Theme: ${themeMode === 'dark' ? 'Dark' : 'Light'}`}
+            subtitle={`Theme: ${themeMode === 'system' ? 'System' : themeMode === 'dark' ? 'Dark' : 'Light'}`}
             colors={colors}
-            onPress={() => {
-              setThemeMode(themeMode === 'light' ? 'dark' : 'light');
-            }}
+            onPress={() => navigation.navigate('Appearance')}
           />
           <Divider colors={colors} />
           <SettingRow

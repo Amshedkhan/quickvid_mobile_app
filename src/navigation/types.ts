@@ -17,6 +17,7 @@ export type HomeStackParamList = {
 export type SettingsStackParamList = {
   SettingsMain: undefined;
   GeneralSettings: undefined;
+  Appearance: undefined;
   PrivacyPolicy: undefined;
   TermsOfService: undefined;
   CopyrightInfo: undefined;

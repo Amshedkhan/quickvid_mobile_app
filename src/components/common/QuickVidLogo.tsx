@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Image } from 'react-native';
 
-const LOGO = require('../../../assets/quickvid-logo.webp');
+const LOGO = require('../../../assets/quickvid-logo.png');
 
 interface Props {
   size?: number;
@@ -18,9 +18,10 @@ export function QuickVidLogo({ size = 52 }: Props) {
         height: size,
         borderRadius: radius,
         overflow: 'hidden',
-        shadowColor: '#B00010',
+        backgroundColor: '#E30613',
+        shadowColor: '#E30613',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.30,
+        shadowOpacity: 0.35,
         shadowRadius: 8,
         elevation: 8,
       }}

@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#E30613",
         "foregroundImage": "./assets/quickvid-logo.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },

@@ -12,7 +12,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  themeMode: 'dark',
+  themeMode: 'system',
   colorScheme: 'dark',
   isDark: true,
   setThemeMode: () => {},
@@ -21,8 +21,8 @@ const ThemeContext = createContext<ThemeContextValue>({
 const STORAGE_KEY = '@quickvid_theme_mode';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const systemScheme = useColorScheme() ?? 'light';
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('dark');
+  const systemScheme = useColorScheme() ?? 'dark';
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then((stored) => {

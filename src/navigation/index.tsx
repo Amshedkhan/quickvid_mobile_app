@@ -26,6 +26,7 @@ import { TermsOfServiceScreen } from '../screens/TermsOfServiceScreen';
 import { CopyrightInfoScreen } from '../screens/CopyrightInfoScreen';
 import { AboutScreen } from '../screens/AboutScreen';
 import { GeneralSettingsScreen } from '../screens/GeneralSettingsScreen';
+import { AppearanceScreen } from '../screens/AppearanceScreen';
 
 const RootStack     = createNativeStackNavigator<RootStackParamList>();
 const HomeStack     = createNativeStackNavigator<HomeStackParamList>();
@@ -163,6 +164,11 @@ function SettingsStackNavigator() {
         name="GeneralSettings"
         component={GeneralSettingsScreen}
         options={{ headerShown: true, headerTitle: 'General Settings', ...headerOptions }}
+      />
+      <SettingsStack.Screen
+        name="Appearance"
+        component={AppearanceScreen}
+        options={{ headerShown: true, headerTitle: 'Appearance', ...headerOptions }}
       />
       <SettingsStack.Screen
         name="PrivacyPolicy"

@@ -151,7 +151,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 
               {/* Clapperboard PNG */}
               <Image
-                source={require('../../assets/Clapperboard.png')}
+                source={require('../../assets/Clapperboard.webp')}
                 style={styles.clapImg}
                 resizeMode="contain"
               />

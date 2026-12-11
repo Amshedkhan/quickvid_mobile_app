@@ -18,7 +18,7 @@ export function HeroCard() {
 
         {/* Clapperboard image */}
         <Image
-          source={require('../../../assets/Clapperboard.png')}
+          source={require('../../../assets/Clapperboard.webp')}
           style={styles.clapperImage}
           resizeMode="contain"
         />
